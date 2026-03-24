@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cabinet of Curiosities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --white:#fff;--off:#fafafa;--bg:#fff;
+  --text:#111;--text-2:#555;--text-3:#999;--text-4:#c0c0c0;
+  --line:#eee;--line-light:#f5f5f5;
+  --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --serif:'DM Serif Display',Georgia,serif;
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::selection{background:#111;color:#fff}
+
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+}
+.nav{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 48px;height:52px}
+.wordmark{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--text)}
+.nav-r{display:flex;align-items:center;gap:24px}
+.nav-link{font-size:11px;letter-spacing:.08em;color:var(--text-3);text-decoration:none;transition:color .3s}
+.nav-link:hover{color:var(--text)}
+.settings-trigger{background:none;border:none;cursor:pointer;color:var(--text-4);transition:color .3s;display:flex;align-items:center}
+.settings-trigger:hover{color:var(--text)}
+
+.hero{text-align:center;padding:80px 48px 60px;max-width:680px;margin:0 auto}
+.hero h1{font-family:var(--serif);font-size:clamp(32px,4.5vw,52px);font-weight:400;letter-spacing:-.02em;line-height:1.1;margin-bottom:16px;color:var(--text)}
+.hero p{font-size:14px;color:var(--text-3);line-height:1.7;font-weight:300;max-width:420px;margin:0 auto}
+
+.categories{
+  display:flex;gap:0;justify-content:center;flex-wrap:wrap;
+  padding:0 48px 48px;
+  border-bottom:1px solid var(--line);
+}
+.cat{
+  padding:8px 18px;font-size:12px;letter-spacing:.03em;color:var(--text-3);
+  background:none;border:none;cursor:pointer;font-family:var(--sans);
+  transition:all .3s;position:relative;font-weight:400;
+}
+.cat::after{
+  content:'';position:absolute;bottom:4px;left:18px;right:18px;
+  height:1px;background:var(--text);transform:scaleX(0);transition:transform .3s;
+}
+.cat:hover{color:var(--text)}
+.cat.on{color:var(--text);font-weight:500}
+.cat.on::after{transform:scaleX(1)}
+
+.grid-wrap{max-width:1400px;margin:0 auto;padding:48px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:24px 20px;
+}
+
+.card{cursor:pointer;transition:opacity .4s;position:relative;animation:fadeIn .4s ease}
+.card:hover{opacity:.8}
+.card-img{
+  width:100%;aspect-ratio:3/3.5;object-fit:cover;display:block;
+  background:var(--off);
+}
+.card-text{padding:8px 2px 0}
+.card-title{font-size:11px;font-weight:400;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.card-meta{font-size:10px;color:var(--text-4);font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.state{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:80px 0;font-size:12px;color:var(--text-4);font-weight:300}
+.spin{width:16px;height:16px;border:1.5px solid var(--line);border-top-color:var(--text-3);border-radius:50%;animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.load-more-wrap{display:flex;justify-content:center;padding:32px 0 0}
+.btn-load{
+  padding:10px 32px;background:none;border:1px solid var(--line);
+  font-size:11px;letter-spacing:.06em;cursor:pointer;font-family:var(--sans);
+  color:var(--text-3);transition:all .3s;font-weight:400;
+}
+.btn-load:hover{border-color:var(--text);color:var(--text)}
+.btn-load:disabled{color:var(--text-4);border-color:var(--line-light);cursor:not-allowed}
+
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(255,255,255,0.96);display:none;overflow-y:auto}
+.overlay.open{display:block}
+.modal-close{
+  position:fixed;top:20px;right:28px;z-index:210;
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:var(--text-3);transition:all .3s;
+}
+.modal-close:hover{border-color:var(--text);color:var(--text)}
+.modal-inner{max-width:1100px;margin:0 auto;padding:60px 48px 80px;display:grid;grid-template-columns:1.3fr 1fr;gap:60px;align-items:start}
+.modal-img{width:100%;display:block;box-shadow:0 4px 40px rgba(0,0,0,0.06)}
+.modal-right{position:sticky;top:80px}
+
+.m-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-4);margin-bottom:6px;font-weight:500}
+.m-title{font-family:var(--serif);font-size:24px;font-weight:400;line-height:1.3;margin-bottom:4px}
+.m-artist{font-size:13px;color:var(--text-2);font-weight:300;margin-bottom:24px}
+.m-link{font-size:11px;color:var(--text-3);text-decoration:none;letter-spacing:.03em;transition:color .3s}
+.m-link:hover{color:var(--text)}
+.m-divider{width:40px;height:1px;background:var(--line);margin:24px 0}
+
+.m-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
+.m-tag{font-size:10px;padding:4px 10px;border:1px solid var(--line);color:var(--text-3);font-weight:400;letter-spacing:.02em}
+
+.prompt-box{border:1px solid var(--line);padding:24px;margin-top:8px}
+.prompt-box .m-label{margin-bottom:10px}
+.prompt-desc{font-size:12px;color:var(--text-3);line-height:1.6;margin-bottom:16px;font-weight:300}
+
+.btn-gen{
+  width:100%;padding:13px 20px;background:var(--text);color:var(--white);
+  border:none;font-size:12px;letter-spacing:.06em;cursor:pointer;font-family:var(--sans);
+  font-weight:400;transition:background .3s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-gen:hover{background:#333}
+.btn-gen:disabled{background:var(--text-4);cursor:not-allowed}
+.prompt-out{margin-top:16px;display:none;border-top:1px solid var(--line)}
+.prompt-out.show{display:block}
+.prompt-out pre{
+  padding:16px 0;font-size:11px;line-height:1.75;
+  font-family:ui-monospace,'SF Mono','Cascadia Code',monospace;
+  white-space:pre-wrap;word-break:break-word;color:var(--text-2);
+  max-height:340px;overflow-y:auto;
+}
+.btn-copy{
+  width:100%;padding:11px;background:none;border:1px solid var(--line);
+  font-size:11px;letter-spacing:.06em;cursor:pointer;font-family:var(--sans);
+  color:var(--text-2);transition:all .3s;font-weight:400;
+}
+.btn-copy:hover{border-color:var(--text);color:var(--text)}
+.btn-copy.copied{background:var(--text);color:var(--white);border-color:var(--text)}
+
+.related{margin-top:32px}
+.rel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.rel-thumb{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:pointer;filter:grayscale(.2);transition:all .3s}
+.rel-thumb:hover{filter:grayscale(0);opacity:.8}
+
+.s-overlay{position:fixed;inset:0;z-index:300;background:rgba(255,255,255,0.97);display:none;align-items:center;justify-content:center}
+.s-overlay.open{display:flex}
+.s-panel{max-width:380px;width:100%;padding:40px}
+.s-panel h3{font-family:var(--serif);font-size:20px;font-weight:400;margin-bottom:6px}
+.s-panel p{font-size:12px;color:var(--text-3);line-height:1.6;margin-bottom:20px;font-weight:300}
+.s-input{width:100%;padding:10px 0;border:none;border-bottom:1px solid var(--line);font-size:13px;font-family:monospace;outline:none;transition:border-color .3s;background:none}
+.s-input:focus{border-color:var(--text)}
+.s-hint{font-size:11px;color:var(--text-4);margin-top:8px;margin-bottom:24px;font-weight:300}
+.s-hint a{color:var(--text-3);text-decoration:underline}
+.s-actions{display:flex;gap:12px}
+.s-save{padding:10px 28px;background:var(--text);color:var(--white);border:none;font-size:11px;letter-spacing:.06em;cursor:pointer;font-family:var(--sans)}
+.s-cancel{padding:10px 28px;background:none;border:1px solid var(--line);font-size:11px;letter-spacing:.06em;cursor:pointer;font-family:var(--sans);color:var(--text-3)}
+
+footer{padding:40px 48px;text-align:center;font-size:10px;color:var(--text-4);letter-spacing:.04em;font-weight:300;border-top:1px solid var(--line-light)}
+footer a{color:var(--text-3);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+@media(max-width:768px){
+  .nav{padding:0 20px}
+  .hero{padding:48px 20px 36px}
+  .categories{padding:0 12px 32px}
+  .cat{padding:6px 12px;font-size:11px}
+  .grid-wrap{padding:32px 20px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px}
+  .modal-inner{grid-template-columns:1fr;padding:40px 20px 60px;gap:32px}
+  .modal-right{position:static}
+  .s-panel{padding:24px 20px}
+  .rel-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="wordmark">Cabinet of Curiosities</div>
+    <div class="nav-r">
+      <a class="nav-link" href="https://www.metmuseum.org/about-the-met/policies-and-documents/open-access" target="_blank">About</a>
+      <button class="settings-trigger" id="settingsBtn" title="Settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>A cabinet of<br>curiosities</h1>
+  <p>Browse open-access artworks from The Met and the Art Institute of Chicago. Select any piece to generate a design brief for your next project.</p>
+</div>
+
+<div class="categories" id="cats"></div>
+
+<div class="grid-wrap">
+  <div class="grid" id="grid">
+    <div class="state"><span class="spin"></span> Loading</div>
+  </div>
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+    <button class="btn-load" id="loadMoreBtn">Load more</button>
+  </div>
+</div>
+
+<footer>
+  Artworks from <a href="https://www.metmuseum.org/about-the-met/policies-and-documents/open-access" target="_blank">The Metropolitan Museum of Art</a> and <a href="https://www.artic.edu/open-access" target="_blank">Art Institute of Chicago</a> open-access programs (CC0 1.0).
+</footer>
+
+<div class="overlay" id="modal">
+  <button class="modal-close" id="modalClose">&times;</button>
+  <div class="modal-inner">
+    <img class="modal-img" id="modalImg" src="" alt="">
+    <div class="modal-right">
+      <div class="m-label">Artwork</div>
+      <div class="m-title" id="mTitle"></div>
+      <div class="m-artist" id="mArtist"></div>
+      <a class="m-link" id="mUrl" href="#" target="_blank">View at museum &#x2197;</a>
+      <div class="m-divider"></div>
+      <div class="m-tags" id="mTags"></div>
+
+      <div class="prompt-box">
+        <div class="m-label">Generate Design Brief</div>
+        <p class="prompt-desc">Extract a complete design system from this artwork -- colors, typography, mood, and layout direction you can paste into any AI coding tool.</p>
+        <button class="btn-gen" id="genBtn">
+          <span id="genLabel">Generate</span>
+          <span class="spin" id="genSpin" style="display:none"></span>
+        </button>
+        <div class="prompt-out" id="promptOut">
+          <pre id="promptText"></pre>
+          <button class="btn-copy" id="copyBtn">Copy to clipboard</button>
+        </div>
+      </div>
+
+      <div class="related">
+        <div class="m-label">Related</div>
+        <div class="rel-grid" id="relGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="s-overlay" id="sOverlay">
+  <div class="s-panel">
+    <h3>Settings</h3>
+    <p>Everything works without a key. Optionally add one for AI-enhanced analysis.</p>
+    <div class="m-label">Groq API Key</div>
+    <input type="password" class="s-input" id="groqInput" placeholder="gsk_...">
+    <div class="s-hint">Free at <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a></div>
+    <div class="s-actions">
+      <button class="s-save" id="sSave">Save</button>
+      <button class="s-cancel" id="sCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// EMBEDDED MET DATA (pre-filtered, works from file:// origins)
+// ══════════════════════════════════════════════════════════════
+const MET_DATA = {"eu":[[437473,"The Bathing Pool","Hubert Robert","Oil on canvas","ep","DP264496.jpg","1777–79","","","Paintings","Fountains|Gardens|Temples|Women|Bathing"],[437156,"The Entombment","Moretto da Brescia (Alessandro Bonvicino)","Oil on canvas","ep","DP-15282-001.jpg","1554","","","Paintings","Sadness|Christ|Mary Magdalene|Virgin Mary|Entombment"],[438033,"Jean-Louis-André-Théodore Géricault (1791–1824)","Horace Vernet","Oil on canvas","ep","DT4276.jpg","probably 1822 or 1823","","","Paintings","Men|Portraits"],[435877,"Mont Sainte-Victoire and the Viaduct of the Arc River Valley","Paul Cézanne","Oil on canvas","ep","DP-20099-001.jpg","1882–85","","","Paintings","Bridges|Mountains|Landscapes"],[436851,"Elizabeth Farren (born about 1759, died 1829), Later Countess of Derby","Sir Thomas Lawrence","Oil on canvas","ep","DP169218.jpg","1790","","","Paintings","Portraits|Women"],[436144,"James-Jacques-Joseph Tissot (1836–1902)","Edgar Degas","Oil on canvas","ep","DP-25462-001.jpg","ca. 1867–68","","","Paintings","Men|Portraits|Artists"],[436595,"Fantastic Landscape","Francesco Guardi","Oil on canvas","ep","DT9351.jpg","ca. 1765","","","Paintings","Ruins|Landscapes|Boats"],[437900,"Comtesse de la Châtre (Marie Charlotte Louise Perrette Aglaé Bontemps, 1762–1848)","Elisabeth Louise Vigée Le Brun","Oil on canvas","ep","DP320086.jpg","1789","","","Paintings","Portraits|Women"],[441969,"Charles Maurice de Talleyrand Périgord (1754–1838), Prince de Bénévent","baron François Gérard","Oil on canvas","ep","DP277234.jpg","1808","","","Paintings","Princes|Men|Portraits"],[437507,"The Dream of Aeneas","Salvator Rosa","Oil on canvas","ep","DP160249.jpg","1660–65","","","Paintings","Swords|Sleeping|Men|Aeneas|Aeneid"],[436964,"Young Lady in 1866","Edouard Manet","Oil on canvas","ep","DP273977.jpg","1866","","","Paintings","Portraits|Women|Parrots"],[435964,"Landscape with Figures (Les Bohémiens)","Camille Corot","Oil on canvas","ep","DP-16064-001.jpg","1872","","","Paintings","Forests|Landscapes"],[436872,"Study for a Portrait of a Woman","Sir Peter Lely (Pieter van der Faes)","Oil on canvas","ep","DP143151.jpg","1670s","","","Paintings","Portraits|Women"],[438618,"Edge of a Wood","Théodore Caruelle d'Aligny","Oil on canvas","ep","DP169441.jpg","ca. 1850","","","Paintings","Forests|Landscapes"],[438624,"Lake Fucino and the Abruzzi Mountains","Joseph Bidauld","Oil on paper, laid down on canvas","ep","DP168286.jpg","ca. 1789","","","Paintings","Lakes|Mountains|Landscapes"],[437822,"Portrait of a Man","Jacopo Tintoretto (Jacopo Robusti)","Oil on canvas","ep","DP-16041-001.jpg","1550s","","","Paintings","Men|Portraits"],[437456,"Breton Fishermen and Their Families","Théodule-Augustin Ribot","Oil on canvas","ep","DP-23429-001.jpg","possibly ca. 1880–85","","","Paintings","Boys|Girls|Men|Portraits|Women"],[435924,"Portrait of a Man","Continental Painter","Oil on card","ep","DP-31456-001.jpg","","","","Miniatures","Men|Portraits"],[436451,"Tahitian Landscape","Paul Gauguin","Oil on canvas","ep","DP-14936-043.jpg","1892","","","Paintings","Men|Women|Horses|Landscapes"],[436244,"Virgin and Child with Saint Anne","Albrecht Dürer","Oil on linden","ep","DP280846.jpg","probably 1519","","","Paintings","Madonna and Child|Saint Anne"],[435664,"Portrait of a Young Man","Biagio d'Antonio","Tempera on wood","ep","DP161258.jpg","probably ca. 1470","","","Paintings","Men|Portraits"],[436793,"The Holy Family","Joos van Cleve","Oil on wood","ep","DP-25890-001.jpg","ca. 1512–13","","","Paintings","Fruit|Grapes|Women|Holy Family|Virgin Mary"],[436816,"The Lacemaker","Bernhard Keil","Oil on canvas","ep","DP-20394-001.jpg","ca. 1665","","","Paintings","Women|Cats|Needlework"],[437593,"Marcantonio Pasqualini (1614–1691) Crowned by Apollo","Andrea Sacchi","Oil on canvas","ep","DP-25648-001.jpg","1641","","","Paintings","Men|Harpsichords|Apollo|Satyrs"],[437759,"Portrait of a Woman","Bernhard Strigel","Oil on linden","ep","DP280381.jpg","ca. 1510–15","","","Paintings","Portraits|Women"],[435882,"Still Life with Apples and a Pot of Primroses","Paul Cézanne","Oil on canvas","ep","DT47.jpg","ca. 1890","","","Paintings","Apples|Still Life"],[626692,"The Jabach Family","Charles Le Brun","Oil on canvas","ep","DP352819.jpg","ca. 1660","","","Paintings","Interiors|Boys|Girls|Infants|Men"],[435673,"The Outer Harbor of Brest","Henri Joseph van Blarenberghe","Oil on canvas","ep","DP316906.jpg","1773","","","Paintings","Cities|Boats|Ships|Harbors"],[435780,"Mary, Queen of Scots, with Her Son, James","British Painter","Oil on slate","ep","DP169630.jpg","19th century","","","Paintings","Queens|Boys|Women"],[438634,"View of Beirut","Jules Coignet","Oil on paper, laid down on canvas","ep","DP169445.jpg","1844","","","Paintings","Buildings|Cities|Hills|Orientalist"],[436005,"The Calm Sea","Gustave Courbet","Oil on canvas","ep","DT1973.jpg","1869","","","Paintings","Seascapes|Clouds|Boats"],[437392,"Herman Doomer (ca. 1595–1650)","Rembrandt (Rembrandt van Rijn)","Oil on wood","ep","DP145921.jpg","1640","","","Paintings","Men|Portraits"],[436122,"The Collector of Prints","Edgar Degas","Oil on canvas","ep","DP-25461-001.jpg","1866","","","Paintings","Men|Portraits"],[437893,"Portrait of a Man","Johannes Verspronck","Oil on canvas","ep","DP143176.jpg","1645","","","Paintings","Men|Portraits"]],"as":[[57345,"Fans and Flowers","Shibata Zeshin","Two-panel folding screen; color on silk","as","53_119_O1.jpg","1868–1912","Japan","Meiji period (1868–1912)","Paintings","Fans|Flowers"],[670541,"Fishing Boat on Reed Covered Bank and Calligraphy","Ike no Taiga","Album leaves mounted as hanging scrolls; ink on paper","as","DP-12232-182.jpg","18th–19th century","Japan","Edo period (1615–1868)","Paintings","Boats|Calligraphy"],[39959,"A Diplomatic Mission to the Jin","Yang Bangji","Handscroll; ink and color on silk","as","DP165265_CRD.jpg","ca. late 1150s","China","Jin dynasty (1115–1234)","Paintings","Mountains|Landscapes"],[39663,"Landscape of the Four Seasons","Kano Chōkichi","Pair of six-panel folding screens; ink and color on paper","as","DT1605.jpg","16th century","Japan","Muromachi period (1392–1573)","Paintings","Mountains|Landscapes"],[45808,"Enjoying the Evening Cool under a Gourd Trellis","Utagawa Toyohiro","Hanging scroll; ink and color on paper","as","DP156304.jpg","early 19th century","Japan","Edo period (1615–1868)","Paintings","Fans|Men|Female Nudes|Drinking"],[77202,"Poppies","Suzuki Kiitsu","Hanging scroll; ink and color on silk","as","DP298225.jpg","mid-19th century","Japan","Edo period (1615–1868)","Paintings","Poppies"],[829395,"Screen of Two Dancers (Bugi zu byōbu)","Unidentified","Two-panel folding screen; ink, color, and gold on paper","as","DP-25306-003.jpg","18th century","Japan","Edo period (1615–1868)","Paintings","Women|Dancers"],[701452,"Mountain Scenery with Streams and Pavilions in the Style of Fan Kuan","Wang Jian","Hanging scroll; ink and color on paper","as","LC-2015_788_sr1_03.jpg","1667","China","Qing dynasty (1644–1911)","Paintings","Rivers|Mountains|Landscapes"],[77182,"Warbler in a Plum Tree","Ike (Tokuyama) Gyokuran","Hanging scroll; ink and color on silk","as","LC-PG_Fishbein13_001.jpg","mid- to late 18th century","Japan","Edo period (1615–1868)","Paintings",""],[64505,"Spring Farming Scene","Katsushika Isai","Folding fan, remounted as a hanging scroll; ink and color on silk","as","DP-35728-003.jpg","","Japan","Edo period (1615–1868)","Paintings","Landscapes"],[73355,"Enjoying the Cool Breeze","Kaseki","Hanging scroll; ink and color on silk","as","DP-12232-143.jpg","early 18th century","Japan","Edo period (1615–1868)","Paintings","Fans|Women|Streams"],[53221,"Birds and Flowers of Summer and Autumn","Shikibu Terutada","Pair of hanging scrolls; ink and color on paper","as","DP361146.jpg","mid-16th century","Japan","Muromachi period (1392–1573)","Paintings","Birds|Flowers"],[53441,"Beauty of the Kanbun Era","Unknown","Hanging scroll; ink, color, and gold on paper","as","DP357984_cropped.jpg","late 17th century","Japan","Edo period (1615–1868)","Paintings","Women"],[688517,"Chōmeiji Temple Pilgrimage Mandala","Unknown","Hanging scroll remounted as a two-panel folding screen; ink, color, gofun (ground shell pigment), and gold on paper","as","DP-12438-003.jpg","second quarter 16th century","Japan","Muromachi period (1392–1573)","Paintings","Temples|Men|Boats"],[45428,"Illustrated Legends of the Kitano Tenjin Shrine (Kitano Tenjin engi emaki)","Unknown","Set of five handscrolls; ink, color, and cut gold leaf (kirikane) on paper","as","DP244667_CRD.jpg","late 13th century","Japan","Kamakura period (1185–1333)","Paintings","Men|Mythical Creatures"],[73159,"Portrait of Li Xiangjun","Cui He","Hanging scroll; ink and color on paper","as","DP146997.jpg","dated 1817","China","Qing dynasty (1644–1911)","Paintings","Fans|Portraits|Women"],[54515,"Desk Screen, Writing Set, Painting of Tiger, and Mounting Paraphernalia, from Spring Rain Surimono Album (Harusame surimono-jō, vol. 1)","Ryūryūkyo Shinsai","Privately published woodblock prints (surimono) mounted in an album; ink and color on paper","as","DP135766.jpg","probably 1818","Japan","Edo period (1615–1868)","Prints","Scrolls|Fans|Tigers|Screens|Brushes"],[853204,"Wakashu (Male Youth) Dancer with a Fan","Unidentified","Hanging scroll; ink and color on paper","as","DP-25266-002.jpg","ca. 1670–80","Japan","Edo period (1615–1868)","Paintings",""],[39548,"Rocky Landscape with Pines","Zhang Xun","Hanging scroll; ink on silk","as","DP249730.jpg","before 1346","China","Yuan dynasty (1271–1368)","Paintings","Mountains|Landscapes"],[70332,"Interknotted Ornament with Tassels","Unknown","Fan: silk, bamboo, and paper; tassel: knotted silk","as","DP14322.jpg","19th century","China","Qing dynasty (1644–1911)","Fans","Butterflies|Flowers|Leaves"],[72639,"Figure in a Landscape","Unknown","Hanging scroll; ink on paper","as","DP-29279-002.jpg","","China","","Paintings","Men|Landscapes"],[53404,"Fish in Summer and Autumn","Maruyama Ōkyo","Pair of hanging scrolls; ink, gold, and color on silk","as","DP-12232-250.jpg","1785","Japan","Edo period (1615–1868)","Paintings","Fish|Flowers"],[53422,"Hotei","Ogata Kōrin","Hanging scroll; ink on paper","as","DP-12232-076.jpg","after 1704","Japan","Edo period (1615–1868)","Paintings",""],[39569,"Eighteen Songs of a Nomad Flute: The Story of Lady Wenji","Unidentified artist","Handscroll; ink, color, and gold on silk","as","DP213003_CRD.jpg","early 15th century","China","Ming dynasty (1368–1644)","Paintings","Tents|Men|Women|Horses"],[44634,"Drunken Asaina","Katsushika Hokusai","Fan mounted as hanging scroll; ink and color on paper","as","DP-24853-002.jpg","ca. 1810","Japan","Edo period (1615–1868)","Paintings","Drunkenness|Men"],[53428,"Scenes in and around the Capital","Unknown","Pair of six-panel folding screens; ink, color, gold, and gold leaf on paper","as","DP-12432-004.jpg","17th century","Japan","Edo period (1615–1868)","Paintings","Buildings|Cities"],[671035,"Cycad","Ike no Taiga","Hanging scroll; ink on paper","as","DP-12232-193.jpg","mid-18th century","Japan","Edo period (1615–1868)","Paintings","Plants"],[53013,"\"Kogō\" and \"The Imperial Procession to Ōhara\", from The Tale of the Heike (Heike monogatari)","Unknown","Pair of six-panel folding screens; ink, color, gold and gold leaf on paper","as","DP704873.jpg","early 17th century","Japan","Edo period (1615–1868)","Paintings","Trees"],[40447,"Grapevine and Squirrels","Unidentified artist","Hanging scroll; ink and color on paper","as","DP-36420-002.jpg","early 19th century","Korea","Joseon dynasty (1392–1910)","Paintings","Grapes|Squirrels|Vines"],[45329,"Chinese Bellflowers","Ogata Kōrin","Folding fan remounted as a hanging scroll; ink and color on paper","as","DP276291.jpg","17th or 18th century","Japan","Edo period (1615–1868)","Paintings","Flowers"],[39956,"Freestanding Screen with Dancer","Unknown","Ink, color, and gold on gilt paper, mounted on a lacquered screen","as","29_100_520.JPG","17th century","Japan","Edo period (1615–1868)","Paintings","Fans|Women|Dancers"],[670932,"Courtesan-Dancer (Shirabyōshi) for the New Year","Isoda Koryūsai","Hanging scroll; ink and color on silk","as","DP-12232-124.jpg","1764–88","Japan","Edo period (1615–1868)","Paintings","Fans|Women|Dancers"],[57318,"Three Crows in Flight","Shibata Zeshin","Hanging scroll; ink on silk","as","DP279654.jpg","19th century","Japan","Edo period (1615–1868)","Paintings","Birds"],[77799,"Scene from the Tales of Ise: \"Mount Utsu\"","Fukae Roshū","Fan mounted as a hanging scroll","as","DP-12232-078.jpg","early 18th century","Japan","Edo period (1615–1868)","Paintings","Men"],[670916,"Courtesan Enjoying a Cool Summer Evening","Ogawa Haritsu (Ritsuō)","Hanging scroll; ink and color on silk","as","DP-12232-271.jpg","1741","Japan","Edo period (1615–1868)","Paintings","Fans|Women"],[852357,"Memorial Portrait of the Actor Ichikawa Ōmezō I","Utagawa Kunisada","Hanging scroll; ink and color on silk","as","DP-21704-002.jpg","painting ca. 1833; inscription dated 1858","Japan","Edo period (1615–1868)","Paintings","Men|Portraits|Actors"]],"is":[[452135,"\"Siyavush Plays Polo before Afrasiyab\", Folio 180v from the Shahnama (Book of Kings) of Shah Tahmasp","Abu'l Qasim Firdausi","Opaque watercolor, ink, silver, and gold on paper","is","DP107142.jpg","ca. 1525–30","","","Codices","Men|Playing|Sports|Horses"],[450370,"Tile","Unknown","Stonepaste; modeled, inglaze painted in blue and luster-painted on opaque white glaze","is","wb-40.181.13.JPG","early 14th century","","","Ceramics-Tiles","Arabic"],[452774,"Hexagonal Tile","Unknown","Stonepaste; molded and monochrome glazed","is","sf1975-193-7.jpg","early 13th century","","","Ceramics-Tiles","Animals"],[453237,"Ushak Medallion Carpet on White Ground","Unknown","Wool (warp, weft and pile); symmetrically knotted pile","is","DP170623.jpg","first half 17th century","","","Textiles-Rugs",""],[442871,"Tile from a Frieze","Unknown","Stonepaste; inglaze painted in blue and turquoise and luster-painted on opaque white glaze","is","wb-x.111.JPG","13th century","","","Ceramics-Tiles","Arabic|Calligraphy"],[452192,"Pashmina Carpet with Gateway-and-Millefleur Pattern","Unknown","Cotton (warp and weft), pashmina wool (pile); asymmetrically knotted pile","is","DP323697.jpg","second half 18th century","","","Textiles-Rugs","Flowers"],[452102,"Damascus Room","Unknown","Wood (poplar) with gesso relief, gold and tin leaf, glazes and paint; wood (cypress, poplar, and mulberry), mother-of-pearl, marble and other stones, stucco with glass, plaster ceramic tiles, iron, brass","is","DP240367.jpg","dated 1119 AH/1707 CE","","","Wood",""],[452769,"Square Tile","Unknown","Earthenware; molded and glazed","is","sf1975-193-2.jpg","late 12th–early 13th century","","","Ceramics-Tiles","Animals"],[454664,"Section from a Qur'an Manuscript","Unknown","Ink, gold, and opaque watercolor on parchment","is","DP236393.jpg","ca. 1300","","","Codices","Qur'an"],[447118,"Kalamkari Hanging with Figures in an Architectural Setting","Unknown","Cotton; plain weave, mordant-painted and dyed, resist-dyed","is","DP216120.jpg","ca. 1640–50","","","Textiles-Painted and/or Printed","Men|Women|Horses|Flowers"],[446203,"Tile From an Inscriptional Frieze","Unknown","Stonepaste; underglaze painted in blue, luster-painted on opaque white ground, modeled","is","DP221326.jpg","dated 707 AH/1308 CE","","","Ceramics-Tiles","Birds|Arabic"],[453328,"Roundel with Repeated Inscription","Unknown","Wood, gesso; painted and metal-leafed with gold and silver","is","DP214320.jpg","late 16th century","","","Wood","Arabic"],[451895,"Tile","Unknown","Stonepaste; modeled, overglaze-painted, and gilded, opaque white glaze","is","67.5.jpg","late 12th–13th century, probably with early 20th century additions","","","Ceramics-Tiles","Birds|Men|Women"],[451269,"\"Jahangir and His Vizier, I'timad al-Daula\", Folio from the Shah Jahan Album","Manohar","Ink, opaque watercolor, and gold on paper","is","DP234021.jpg","recto: ca. 1615; verso: ca. 1530–45","","","Codices","Men"],[451265,"\"Portrait of Maharaja Bhim Kanwar\", Folio from the Shah Jahan Album","Nanha","Ink, opaque watercolor, and gold on paper","is","DP246545.jpg","verso: ca. 1615–29; recto: ca. 1540","","","Codices","Swords|Men|Portraits|Flowers"],[454015,"Dragon Wrapped around Saz Leaves","Unknown","Main support: ink on paper Border: Gold, ink, and opaque watercolor on paper","is","DP252419.jpg","ca. 1550–70","","","Codices","Birds|Dragons|Leaves"],[451492,"Ceramic Vessel in the Shape of a Mosque Lamp","Unknown","Stonepaste; painted in blue under transparent glaze","is","DP214303.jpg","1525–40","","","Ceramics","Arabic"],[455041,"\"Laila and Majnun at School\", Folio from a Khamsa (Quintet) of Nizami of Ganja","Ja'far Baisunghuri","Ink, opaque watercolor, and gold on paper","is","DP159399.jpg","835 AH/1431–32 CE","","","Codices","Schools|Boys|Girls|Men|Reading"],[444708,"Tile from an Inscriptional Frieze","Unknown","Stonepaste; modeled, overglaze painted, and gilded (lajvardina)","is","sf91-1-1529.jpg","early 14th century","","","Ceramics-Tiles","Arabic"],[451270,"\"Shah Jahan on a Terrace, Holding a Pendant Set With His Portrait\", Folio from the Shah Jahan Album","Chitarman","Ink, opaque watercolor, and gold on paper","is","DP246547.jpg","recto: dated 1627–28; verso: ca. 1530–50","","","Codices","Men|Portraits"],[451287,"\"Page of Calligraphy Illuminated with Animals and Plants in a Field of Flowers\", Folio from the Shah Jahan Album","Nanha","Ink, opaque watercolor, and gold on paper","is","DP231356.jpg","verso: ca. 1610–15; recto: ca.1535–45","","","Codices","Persian|Deer|Flowers|Calligraphy"],[452364,"Mirror with Split-Leaf Palmette Design Inlaid with Gold","Unknown","Iron, inlaid with gold; ivory","is","DP170394.jpg","early 16th century","","","Metal",""],[451063,"Dish","Unknown","Stonepaste; painted under transparent glaze","is","sf52-1-17c.jpg","second half 16th century","","","Ceramics","Flowers|Leaves"],[447581,"Carpet with Pseudo-Kufic Inscriptions","Unknown","Wool (warp, weft and pile); symmetrically knotted pile","is","DP-15146-001.jpg","probably 17th century","","","Textiles-Rugs",""],[446951,"Carpet","Unknown","Silk (warp and weft), wool (pile), metal wrapped thread; asymmeticaly knotted thread, brocaded","is","DP328898.jpg","16th century","","","Textiles-Rugs","Arabic|Flowers"]],"dp":[[411925,"Four Heads (from Characaturas by Leonardo da Vinci, from Drawings by Wenceslaus Hollar, out of the Portland Museum)","Wenceslaus Hollar","Etching","dp","DP824114.jpg","1786","","","Prints","Human Figures|Heads"],[736809,"Nap in the Country, Nap in Town","Thomas Rowlandson","Etching","dp","DP871840.jpg","1785","","","Prints","Sleeping|Men|Women"],[745839,"Hostess Discharges a Pan of Blood into the Face of Parson Andrews, from \"The Adventures of Joseph Andrews, and his friend Mr. Abraham Adams\"","Thomas Rowlandson","Etching","dp","DP872055.jpg","1792","","","Prints","Kitchens|Men|Women"],[737825,"Misery","Thomas Rowlandson","Etching","dp","DP871930.jpg","December 20, 1794","","","Prints","Satire|Fear|Men"],[812001,"The Horse Armoury in the Tower","Thomas Rowlandson","Hand-colored etching","dp","DP881727.jpg","January 1, 1800","","","Prints","Soldiers|Armor|Men|Women|Horses"],[736204,"Dark Lanthern Business, or, Mrs. Hob and Nob On a Night Canvass With a Bosom Friend","Thomas Rowlandson","Etching","dp","DP871773.jpg","April 24, 1784","","","Prints","Satire|Men|Women"],[372461,"Annie","James McNeill Whistler","Etching on tan (darkened) chine mounted on white wove paper (chine collé); fourth state of seven (Glasgow)","dp","DP814855.jpg","1858","","","Prints","Girls|Portraits"],[788255,"Nap in the Country, Nap in Town","Thomas Rowlandson","Etching","dp","DP880837.jpg","1785","","","Prints",""],[347923,"Songs of Innocence: The Little Boy Found","William Blake","Relief etching printed in orange-brown ink and hand-colored with watercolor and shell gold","dp","DP816655.jpg","[1789] printed ca. 1825","","","Prints","Boys|Women|Trees"],[823940,"Connoisseurs–or Portrait Collectors !!!","Thomas Rowlandson","Hand-colored etching","dp","DP885265.jpg","1807","","","Prints","Satire|Men"],[739439,"Fast Day","Thomas Rowlandson","Hand-colored etching","dp","DP872189.jpg","March 20, 1799","","","Prints","Satire|Men|Dining"],[788367,"Slap-Bang Shop","Thomas Rowlandson","Hand-colored etching","dp","DP884181.jpg","1815","","","Prints","Satire|Restaurants|Men|Women|Dogs"],[788067,"Sea Stores","Thomas Rowlandson","Hand-colored etching","dp","DP883806.jpg","March 25, 1812","","","Prints","Satire|Men|Women|Prostitutes|Sailors"],[735260,"Scene in a Farce called The Quaker","Thomas Rowlandson","Hand-colored etching","dp","DP871732.jpg","December 22, 1783","","","Prints","Performance|Men|Women"],[788100,"A Spanish Cloak","Thomas Rowlandson","Hand-colored etching","dp","DP883801.jpg","March 2, 1812","","","Prints","Satire|Soldiers|Couples|Men|Women"],[710354,"The Rival Richards, or Sheakspear in Danger","William Heath ('Paul Pry')","Hand-colored etching","dp","DP858603.jpg","May 18, 1814","","","Prints","Satire|Men"],[378031,"Plate 47 from \"Los Caprichos\": A gift for the master (Obsequio á el maestro)","Goya (Francisco de Goya y Lucientes)","Etching, burnished aquatint, burin","dp","DP816986.jpg","1799","","","Prints","Men|Women"],[738325,"Sergent Recruteur","Thomas Rowlandson","Etching","dp","DP872007.jpg","October 24, 1789","","","Prints","Men|Women|Female Nudes|Drums|Markets"],[736020,"Madam Blubber On Her Canvass","Thomas Rowlandson","Etching","dp","DP871776.jpg","April 22, 1784","","","Prints","Satire|Men|Women"],[789521,"Commanders Engaged at Sea","Thomas Rowlandson","Etching","dp","DP884341.jpg","November 30, 1785","","","Prints","Satire|Men|Gambling"],[334184,"Plate 64 from \"Los Caprichos\": Bon Voyage (Buen Viage)","Goya (Francisco de Goya y Lucientes)","Etching, burnished aquatint, burin","dp","DP817120.jpg","1799","","","Prints","Mythical Creatures"],[428487,"Table Designs, from 'Nouveaux Liure d'Orfevrerie'","Daniel Marot the Elder","Etching","dp","DP830828.jpg","ca. 1701–1703","","","Prints","Garlands|Faces|Tables"],[811979,"Masquerading","Thomas Rowlandson","Hand-colored etching","dp","DP881828.jpg","August 30, 1811","","","Prints","Satire|Men|Women"],[347931,"Songs of Innocence: Spring","William Blake","Relief etching printed in orange-brown ink and hand-colored with watercolor and shell gold","dp","DP816663.jpg","[1789] printed ca. 1825","","","Prints","Poetry|Children|Women|Sheep"],[788026,"A Sleepy Congregation","Thomas Rowlandson","Hand-colored etching","dp","DP883741.jpg","February 12, 1811","","","Prints","Satire|Churches|Sleeping|Men|Women"]],"md":[[466070,"Manuscript Leaf with the Crucifixion, from a Missal","Unknown","Tempera and gold on parchment","md","sf1981-322s1.jpg","ca. 1270–80","French","","Manuscripts and Illuminations","Angels|Christ|Saint John the Evangelist|Virgin Mary|Crucifixion"],[466371,"Manuscript Leaf with the Agony in the Garden and Betrayal of Christ, from a Royal Psalter","Unknown","Tempera and gold on parchment","md","DP-34703-001.jpg","ca. 1270","British","","Manuscripts and Illuminations","Apostles|Christ|Judas|Agony in the Garden"],[478979,"Manuscript Leaf with Saint Christopher Bearing Christ","Unknown","Tempera and gold on parchment","md","DP228473.jpg","early 14th century","German or Swiss","","Manuscripts and Illuminations","Christ|Saint Christopher"],[468350,"Case (étui) with an amorous inscription","Unknown","Leather (Cuir bouilli), wood core, red cord","md","DP154235.jpg","1450–1500","Italian","","Leatherwork",""],[465991,"Angels Swinging Censers","Unknown","Pot-metal glass, vitreous paint, and lead","md","DP-20496-001.jpg","ca. 1170","French","","Glass-Stained","Angels|Censers"],[467421,"Leaf from a Manuscript of Valerius Maximus","Workshop of Pierre Remiet","Tempera, ink, and gold on parchment","md","DT5143.jpg","ca. 1380–90","French","","Manuscripts and Illuminations","Altars|Kings|Men|Ceres|Bishops"],[468106,"Tapestry with the Annunciation","Unknown","Wool warp, wool with a few metallic wefts","md","DT152.jpg","ca. 1410–20","South Netherlandish","","Textiles-Tapestries","Lilies|Angels|Virgin Mary|Archangel Gabriel|Annunciation|God the Father"],[463648,"Stained Glass Panel with the Visitation","Unknown","Pot metal, white glass, vitreous paint, silver stain, olive-green enamel","md","DT249934.jpg","1444","German","","Glass-Stained","Virgin Mary|Visitation"],[463649,"Stained Glass Panel with the Nativity","Unknown","Pot metal, white glass, vitreous paint, silver stain, olive-green enamel","md","sf13-64-4abs1.jpg","15th century","German","","Glass-Stained","Madonna and Child"],[466104,"The Entombment of Christ","Unknown","Opaque and translucent enamel on gold","md","DT7193.jpg","ca. 1390–1405","French","","Enamels-Ronde Bosse","Christ|Virgin Mary|Entombment"],[478665,"Four Gospels in Armenian","Unknown","Tempera and gold on paper; stamped leather binding","md","DP228809.jpg","1434/35","Armenian","","Manuscripts and Illuminations","Men|Angels|Christ|Virgin Mary|Nativity"],[468947,"Panel with Virgin and Child with Angels","Unknown","Elephant ivory with silver and wood frame","md","sf90-22-8s1.jpg","19th century","European (Medieval style)","","Ivories-Elephant","Virgin Mary|Jesus"],[470268,"Cameo of the Virgin and Child","Adrien Jean Maximilien Vachette","Agate cameo, gold frame","md","DP155332.jpg","ca. 1050–1100 (cameo); ca. 1800 (frame)","Byzantine","","Lapidary Work-Agate","Virgin Mary"],[463544,"Manuscript Illumination with the Assumption of the Virgin in an Initial G, from a Gradual","Cosmè Tura (Cosimo di Domenico di Bonaventura)","Tempera, ink, and gold on parchment","md","DT201108.jpg","1450–60","Italian","","Manuscripts and Illuminations","Tombs|Apostles|Virgin Mary"],[464047,"Crozier Head with Crucifixion, Virgin and Child, and Saint Denis","Unknown","Elephant ivory","md","sf17-190-164s1.jpg","ca. 1350","French","","Ivories-Elephant","Men|Women|Angels|Madonna and Child"],[468978,"Bifolium from a Gradual","Unknown","Tempera, ink, and metal leaf on parchment","md","sf90-61-6s1.jpg","late 15th century","German","","Manuscripts and Illuminations","Birds|Putti|Apostles|Virgin Mary"],[464699,"Book Cover with Crucifixion Panel","Unknown","Elephant ivory, champlevé enamel, copper gilt on wood support","md","DP-33218-001.jpg","second quarter 14th century","French","","Ivories-Elephant","Virgin Mary|Crucifixion"],[469963,"Manuscript Leaf with the Last Judgment, from a Book of Hours","Unknown","Tempera and gold on parchment","md","h1_1998.179.jpg","ca. 1400","French","","Manuscripts and Illuminations","Angels|Virgin Mary|Jesus|Last Judgement"]]};
+
+// ══════════════════════════════════════════════════════════════
+// EMBEDDED CHICAGO DATA (pre-filtered paintings from Art Institute)
+// Format: [id, title, artist, medium, image_id, date, culture, style, classification, tags_pipe]
+// ══════════════════════════════════════════════════════════════
+const CHICAGO_DATA = {
+  modern: [
+    [28849,"A City Park","William Merritt Chase","Oil on canvas","72a76270-d6f4-e744-d47b-307873a8e8ff","c. 1887","New York City","Impressionism","painting",""],
+    [59843,"Madonna of Humility","Bolognese","Tempera on panel","33fb43be-8efc-4d35-a6fe-e92c890338bc","1375–1400","Bologna","14th century","painting",""],
+    [561,"The Family Concert","Jan Steen","Oil on canvas","7f1ea423-7538-3bc7-3d4a-0766522ab62f","1666","Holland","17th Century","oil on canvas",""],
+    [6005,"The Banks of the Marne in Winter","Camille Pissarro","Oil on canvas","3d950ecc-73f4-c28a-f216-0940b23fa5e8","1866","France","Impressionism","oil on canvas",""],
+    [59874,"Portrait of a Woman","Flemish","Oil on panel","00ca7b9d-5cf8-6e05-aea6-bf10ae13e393","1562","Flanders","sixteenth century","painting",""],
+    [144467,"Farm near Duivendrecht","Piet Mondrian","Oil on canvas","b8ca5039-1d0c-648d-ad46-838ecea3e14c","c. 1916","Netherlands","","oil on canvas",""],
+    [20155,"Apollo Granting Phaeton Permission to Drive the Chariot of the Sun","Johann Michael Rottmayr","Oil on canvas","c5e50da8-6bff-ea02-ed3c-c154b356cceb","c. 1695","Austria","17th Century","oil on canvas",""],
+    [204686,"At the Circus: The Bareback Rider","Henri de Toulouse-Lautrec","Oil on vellum","f37b8965-3643-d101-a401-9c5f033cb312","1888","France","Post-Impressionism","painting",""],
+    [111377,"For Sunday's Dinner","William Michael Harnett","Oil on canvas","3cea045a-92d6-36cf-1508-2c99ea740218","1888","United States","Realism","painting",""],
+    [72320,"Elaine","Toby Edward Rosenthal","Oil on canvas","27d70359-d92b-18fb-b31a-f3dd4e3c78ac","1874","Munich","","painting",""],
+    [16568,"Water Lilies","Claude Monet","Oil on canvas","3c27b499-af56-f0d5-93b5-a7f2f1ad5813","1906","France","Impressionism","oil on canvas",""],
+    [66042,"Trompe-l'Oeil Still Life with a Flower Garland and a Curtain","Adriaen van der Spelt","Oil on panel","4a04138f-43d8-cd9f-5ac4-478cd8828210","1658","Netherlands","17th Century","oil on panel",""],
+    [182381,"An Abundance of Fruit","Severin Roesen","Oil on canvas","12f32e59-cba2-0a32-972e-cf4d7856560c","c. 1860","Germany","","oil on canvas",""],
+    [46321,"On the Seine","Homer Dodge Martin","Oil on canvas","75d767b8-38ca-42af-ef70-f5960a7e86e7","c. 1895","United States","Impressionism","painting",""],
+    [65937,"Landscape No. 3, Cash Entry Mines, New Mexico","Marsden Hartley","Oil on canvas","73a61bab-fcf6-7145-3e29-8edd95212db1","1920","New York City","Modernism","painting",""],
+    [64740,"Landscape, Sunset","George Inness","Oil on canvas","0b66bb30-3170-f7d1-543a-93e02ffe194f","1887–89","United States","","painting",""],
+    [120296,"Wind-Swept Sands","William Merritt Chase","Oil on canvas","ff5e49d3-448f-2aba-4461-6e36c1dc7dfa","1894","Long Island","Impressionism","painting",""],
+    [19333,"Kitchen Still Life","Paolo Antonio Barbieri","Oil on canvas","29163982-8310-36bb-3530-2b5000ce7290","c. 1640","Italy","17th Century","oil on canvas",""],
+    [111074,"The Grand Canal, Venice","Francesco Guardi","Oil on canvas","f23f8a3b-66b8-9061-811c-c65dd0a32ebd","c. 1760","Italy","18th Century","oil on canvas",""],
+    [16554,"The Artist's House at Argenteuil","Claude Monet","Oil on canvas","7d533ed4-ff54-fa2c-64f4-2b16bfbb5880","1873","France","Impressionism","oil on canvas",""],
+    [111609,"Emperor Heraclius Denied Entry into Jerusalem","Netherlandish","Tempera and oil on panel","caf6a947-6359-1b5e-69e5-fedd26cf6360","c. 1470","Netherlands","15th century","painting",""],
+    [52177,"Holy Family with the Infant St. John","Francesco Trevisani","Oil on canvas","e9855650-5773-cddc-34ac-7240cd634a2f","c. 1700","Italy","18th Century","painting",""],
+    [86780,"Mother and Child","Julius Gari Melchers","Oil on canvas","49f45b42-b565-199f-6ef5-f09dea142205","c. 1906","Netherlands","Realism","painting",""],
+    [81561,"Street in Moret","Alfred Sisley","Oil on canvas","c233d88b-fe56-6b9e-d5c2-47b9a7386756","c. 1890","France","Impressionism","oil on canvas",""],
+    [64996,"Jupiter Rebuked by Venus","Abraham Janssens","Oil on canvas","06f3c07e-c180-00ef-1f0e-5f1325461459","c. 1612","Flanders","17th Century","oil on canvas",""],
+    [15401,"At Mouquin's","William James Glackens","Oil on canvas","b146368d-a855-63ac-6115-04b835c60bb0","1905","United States","Impressionism","oil on canvas",""],
+    [146701,"Mountain Brook","Albert Bierstadt","Oil on canvas","d55b0cfc-0716-d6cd-3b38-5742903ce046","1863","United States","","painting",""],
+    [20530,"Rabbit Warren at Pontoise, Snow","Camille Pissarro","Oil on canvas","053f9be8-3617-c4ef-36cd-1deb5e13b288","1879","France","Impressionism","oil on canvas",""],
+    [111632,"Douarnenez in Sunshine","Maxime Maufra","Oil on canvas","5d1261c0-11bd-eb2c-91c5-653aa98c2b5a","1897","France","nineteenth century","oil on canvas",""],
+    [16499,"Jesus Mocked by the Soldiers","Édouard Manet","Oil on canvas","4d03ba14-a01a-d003-404a-cf3f9fb40ede","1865","France","Realism","painting",""],
+    [40599,"Portrait of a Seated Woman","Anthonis Mor","Oil on panel","6e93633b-1b96-c3ba-201e-5be700a6df71","c. 1565","Netherlands","16th Century","oil on panel",""],
+    [131407,"Wine, Cheese, and Fruit","John F. Francis","Oil on canvas","a2f4085a-6715-212a-c5fa-aa88a4692df0","1857","Pennsylvania","","painting",""],
+    [84096,"Dead Birds and Shot Bags","Pieter Boel","Oil on canvas","add1be75-4581-568d-0751-ae2fbb61ebf3","c. 1660","Flanders","17th Century","painting",""],
+    [19322,"Christ Washing the Disciples' Feet","Jan Lievens","Oil on paper","d67f1cfe-c16f-0b19-1acb-4d915f158991","c. 1630","Netherlands","17th Century","painting",""],
+    [103139,"Waterloo Bridge, Gray Weather","Claude Monet","Oil on canvas","6f61a6fc-dcd8-e801-0ad8-5f7e561d91b6","1900","France","Impressionism","painting",""],
+    [883,"Wounded Lioness","Pierre Andrieu","Oil on canvas","565dd29f-6c02-3f31-3db2-46902059f047","c. 1850","France","19th century","oil on canvas",""],
+    [21934,"Kitchen Scene","Diego Velázquez","Oil on canvas","68452725-eba5-06e3-46d2-50c678a5d672","1618–20","Spain","17th Century","painting",""],
+    [86998,"Sandvika, Norway","Claude Monet","Oil on canvas","07d8dd31-d44b-85aa-ab09-ca51ee86f631","1895","France","Impressionism","oil on canvas",""],
+    [111631,"Old Testament Figures in Paradise","Don Francisco Bayeu y Subías","Oil on canvas","7354024b-0aa0-9e6c-c3c8-ec40c318a4bb","1751–60","Spain","18th Century","oil on canvas",""],
+    [20556,"Young Girl with Hat","Berthe Morisot","Oil on canvas","12731595-67a3-dc3c-efa8-29d75b9cd315","1892","France","Impressionism","painting",""],
+    [69533,"Bird's Nest and Ferns","Fidelia Bridges","Oil on panel","ea1e120f-2a56-99a8-99d8-ea824d466d65","1863","United States","Realism","painting",""],
+    [23983,"Monk Selling Ceremonial Tea Whisks","Katsushika Hokusai","Ink and light color on paper","3a019062-00ff-4efa-d433-5b93257fc31a","c. 1802","Japan","","painting",""],
+    [120172,"Penitent Saint Peter","Jusepe de Ribera","Oil on canvas","d51eb11c-da63-0888-0a59-6a5ef0631142","c. 1630","Spain","17th Century","oil on canvas",""],
+    [81551,"The Place du Havre, Paris","Camille Pissarro","Oil on canvas","0ff20364-c795-c2ca-c1e8-e5a848f09554","1893","France","Impressionism","painting",""],
+    [2169,"John Thomlinson and His Family","Arthur Devis","Oil on canvas","e8a4e4ed-13cf-901a-adc9-4a0e9bc47424","1745","England","18th Century","oil on canvas",""],
+    [4749,"Mrs. George Swinton","John Singer Sargent","Oil on canvas","074c1b1b-fe92-01ce-9e62-cc99369142dd","1897","London","Impressionism","painting",""],
+    [86782,"Portrait of a Woman","Nicolaes Maes","Oil on panel","6246e043-2b40-bf6b-ab7d-f2a4109e25d8","c. 1655","Holland","17th Century","oil on panel",""],
+    [62393,"Snow Field, Morning, Roxbury","John La Farge","Oil on panel","8e5f3773-9396-0fde-8547-490cca07b68b","1864","Roxbury","","painting",""],
+    [12875,"Mercury Rescues the Disguised Io","Johann Michael Rottmayr","Oil on canvas","28a43a52-4bf2-52a5-3977-65a385564955","c. 1695","Austria","17th Century","painting",""],
+    [234781,"Christ Carrying the Cross","Sebastiano del Piombo","Oil on panel","13a251ba-2c7a-2d0c-3f65-820c0e1f1a39","c. 1515–17","Italy","Renaissance","painting",""],
+    [94241,"The Red Room, Etretat","Félix Edouard Vallotton","Oil on board","e4df4d4a-4cfb-5be8-3728-0d0bf1b44751","1899","Switzerland","Post-Impressionism","painting",""],
+    [14620,"Cliff Walk at Pourville","Claude Monet","Oil on canvas","b0effb1c-ff23-bbaa-f809-9fd94e31c1a0","1882","France","Impressionism","painting",""],
+    [111736,"Circassian Cavalry","Alberto Pasini","Oil on canvas","f2cf5f64-7c25-7d20-42a2-bd371ee9f68b","1880","Italy","nineteenth century","painting",""],
+    [84076,"Café Singer","Hilaire Germain Edgar Degas","Oil on canvas","a867af78-9a29-c75b-33ab-2f21a2d92b3f","1879","France","Impressionism","painting",""],
+    [79777,"Portrait of a Donor","Hans Memling","Oil on panel","0ce87c39-eb29-c888-95a8-e3394ed13c70","c. 1485","Netherlands","15th century","painting",""],
+    [62450,"Still Life with a Basket of Fruit","Louise Moillon","Oil on panel","87d426ca-4537-1386-50bf-6c2d5a5d7d17","1630","France","17th Century","oil on panel",""],
+    [81525,"Woman's Head","Albert Besnard","Oil on cardboard","bba8ef2a-2af7-e111-1269-382f38d32fdd","c. 1890","France","19th century","painting",""],
+    [60755,"Landscape with Ruins of Castle of Egmond","Jacob van Ruisdael","Oil on canvas","50ac2e3e-1d1a-553f-6aeb-5c22cf323a8e","1650–55","Holland","17th Century","oil on canvas",""],
+    [76869,"Royal Horse Inspection","'Aliquli Jabbadar","Opaque watercolor and gold on paper","441ff42f-7329-1179-3735-e68db890c899","late 17th century","Iran","safavid","painting",""],
+    [64745,"The Moon at Night","George Inness","Oil on canvas","ee3eaad2-d2f4-5f04-9fb0-db581bc1d06d","1890","United States","","painting",""],
+    [887,"Landscape with Figures","Narcisse Virgile Diaz de la Peña","Oil on panel","ad3280c6-611a-c136-29b8-8f303a02f416","c. 1870","France","nineteenth century","painting",""],
+    [74967,"The Fates Gathering in the Stars","Elihu Vedder","Oil on canvas","94105fa4-8d1c-cbbd-bd02-80d77e8f0a84","1887","United States","19th century","painting",""],
+    [4788,"Lady Sarah Bunbury Sacrificing to the Graces","Sir Joshua Reynolds","Oil on canvas","5a047a1c-d36e-e88d-05e7-845d3936159b","1763–65","England","18th Century","oil on canvas",""],
+    [25806,"View of Genoa","Jean Baptiste Camille Corot","Oil on paper","bd8432e6-65f7-a32a-4e1a-85593633fa8f","1834","France","19th century","painting",""],
+    [44892,"Fish (Still Life)","Édouard Manet","Oil on canvas","0cbe27e8-2fec-3445-bc48-ce40a8f2dc25","1864","France","19th century","oil on canvas",""],
+    [16564,"Branch of the Seine near Giverny","Claude Monet","Oil on canvas","838d8c33-a3b4-68ea-587b-87ceec2011af","1897","France","Impressionism","painting",""],
+    [76279,"Yang Pu Moving His Family","","Handscroll; ink and color on paper","f78addab-4d3a-f87c-4c83-7eae824c7504","Yuan dynasty (1279–1368)","China","","painting",""],
+    [111442,"The Child's Bath","Mary Cassatt","Oil on canvas","3b885ae0-4d46-5fe4-d70a-00474827f02c","1893","France","Impressionism","painting",""],
+    [72398,"Cows in a Pond at Sunset","Sanford Robinson Gifford","Oil on canvas","ea5875fc-48ab-037d-3eec-86ccf6e9be60","1860","New York","","painting",""],
+    [57191,"On the Nile","Eugène Fromentin","Oil on canvas","0eb5b4c2-517a-cd17-bca8-ff290e90059c","1871","France","19th century","oil on canvas",""],
+    [22857,"The Garden of Paradise","Workshop of Hieronymus Bosch","Oil on panel","3e82db48-5f93-ada3-7ab2-f97328ccc1bd","c. 1500–c. 1520","Netherlands","16th Century","oil on panel",""],
+    [14572,"The Millinery Shop","Hilaire Germain Edgar Degas","Oil on canvas","6f513908-03cc-b974-633b-adfce56b7936","1879-86","France","Impressionism","painting",""],
+    [65847,"A Family Meal","Evert Pieters","Oil on canvas","d5b9b3c8-66b4-d061-43ee-307cc42e1ae6","1890s","Netherlands","nineteenth century","oil on canvas",""],
+    [18951,"Yellow Dancers (In the Wings)","Hilaire Germain Edgar Degas","Oil on canvas","8fe022ba-e358-5cda-aa70-d96edd0b4f20","1874–76","France","Impressionism","painting",""],
+    [111610,"The Garden of Palazzo Contarini dal Zaffo","Francesco Guardi","Oil on canvas","b553d1fe-da1f-dd9e-ff0f-c36fc22aac0e","Late 1770s","Italy","18th Century","oil on canvas",""],
+    [28868,"Woman and Child (Silence)","Auguste Boulard, the Elder","Oil on canvas","c5fad810-883a-7322-edef-c096899023cb","1855/60","France","19th century","oil on canvas",""],
+    [16159,"Ecce Agnus Dei","Giovanni di Paolo","Tempera on panel","9ae944b3-dea5-2db5-f090-c266a7d20ea7","1455–60","Italy","Renaissance","painting",""],
+    [25774,"Virgin and Child Enthroned with Saints","Ugolino di Nerio","Tempera on panel","e3c6d59b-4f1b-aee9-5ae4-a8f4a735eded","c. 1330","Italy","14th century","tempera",""],
+    [100060,"Alexander at the Tomb of Cyrus the Great","Pierre Henri de Valenciennes","Oil on canvas","7403cc73-8d41-1464-18df-4b6e89affff0","1796","France","18th Century","oil on canvas",""]
+  ],
+  eu: [
+    [87467,"Édouard Manet","Henri Fantin-Latour","Oil on canvas","dd4f9115-150c-2f1a-0f37-50899553d6b4","1867","France","Impressionism","oil on canvas",""],
+    [110673,"Mater Dolorosa","Workshop of Dieric Bouts","Oil on panel","66c1797f-b87e-8736-cdf6-c490bd34863b","c. 1490","Netherlands","15th century","oil on panel",""],
+    [89043,"Portrait of General Romero","Francisco José de Goya","Oil on canvas","5553b728-cc59-1d08-7505-f9b3826334b8","c. 1810","Spain","nineteenth century","painting",""],
+    [79349,"The Drinkers","Vincent van Gogh","Oil on canvas","d0ff5b36-bb38-b156-6042-5c8545352c2f","1890","Netherlands","Post-Impressionism","oil on canvas",""],
+    [129639,"Blasted Tree","Jasper Francis Cropsey","Oil on canvas","d33c55db-d036-0e1c-b8fe-4ba5b74efb03","1850","United States","","painting",""],
+    [44739,"Milton Dictating to His Daughter","Henry Fuseli","Oil on canvas","6006b9e7-567a-4fb8-34e2-a120886690fe","1794","Switzerland","18th Century","oil on canvas",""],
+    [16343,"Fishing Boats in a Calm","Jan van de Cappelle","Oil on canvas","b246d3eb-8bfe-a031-4848-e00c053546ea","1651","Netherlands","17th Century","oil on canvas",""],
+    [80084,"The Crucifixion","Francisco de Zurbarán","Oil on canvas","c8ee825f-bc8c-c76b-1f05-5d692d9a6b47","1627","Spain","Renaissance","oil on canvas",""],
+    [25832,"Jean Renoir Sewing","Pierre-Auguste Renoir","Oil on canvas","41728a11-a073-6efa-387c-a40384477ad2","1899–1900","France","Impressionism","oil on canvas",""],
+    [65930,"Still Life No. 15","Marsden Hartley","Oil on composition board","adc650d5-4de1-6a0b-f2b1-53f0cd941cf6","c. 1917","United States","Modernism","oil on panel",""],
+    [153797,"Still Life: Wood Tankard","Paul Gauguin","Oil on linen canvas","9964135a-b3df-8af6-5af9-9e6eac7a041d","1880","France","Post-Impressionism","oil on canvas",""],
+    [152747,"York Harbor, Coast of Maine","Martin Johnson Heade","Oil on canvas","3192ae4d-ffca-fe91-af12-2ca681f43e13","1877","York Harbor","","painting",""],
+    [97910,"The Advance-Guard","Frederic Remington","Oil on canvas","f1e03813-f9c7-f4f8-fbe8-a5eeae84fda4","1890","New York","","painting",""],
+    [110759,"Alessandro de' Medici","Pontormo","Oil on panel","2b751a0e-a492-7fa9-749c-6667cdd1c928","1534–35","Italy","16th Century","oil on panel",""],
+    [20887,"Portrait of a Young Girl","Pieter Dubordieu","Oil on panel","5372920d-7536-64ec-bf48-264e084635f8","1633–35","Netherlands","17th Century","oil on panel",""],
+    [185185,"Coming Squall","Thomas Doughty","Oil on canvas","28a7765b-fc38-1a56-87dd-cbcdb647fcdb","1835","United States","","painting",""],
+    [30361,"Entrance to the Port of Honfleur","Johan Barthold Jongkind","Oil on canvas","d1549113-7586-2193-de9f-80c1ce58ed64","1863–64","Holland","Impressionism","oil on canvas",""],
+    [8983,"Painting with Troika","Vasily Kandinsky","Oil on cardboard","a45e5f55-d02b-ce98-8bab-3af549684f58","1911","Germany","","painting",""],
+    [893,"Landscape","Théodore Rousseau","Oil on panel","3527f037-a9b2-9253-1a92-dcd281b54340","c. 1850","France","nineteenth century","painting",""],
+    [88632,"Madame François Buron","Jacques Louis David","Oil on canvas","77f1c8e3-16c6-1147-f4aa-4cfc8bd3eb8b","1769","France","18th Century","oil on canvas",""],
+    [64715,"After a Summer Shower","George Inness","Oil on canvas","a9546ba5-6191-4e04-e209-d22a10e7d0d7","1894","United States","","painting",""],
+    [28862,"A Peasant Woman Digging","Vincent van Gogh","Oil on canvas","1d3a275d-45dd-6026-b6ed-d7d8df417a3d","c. 1885","Netherlands","Realism","oil on canvas",""],
+    [59455,"Meetinghouse Hill, Roxbury","John Ritto Penniman","Oil on canvas","498e45a7-5721-25dd-e26c-09b3e5b8010b","1799","Roxbury","Folk Art","painting",""],
+    [27949,"Madame Roulin Rocking the Cradle","Vincent van Gogh","Oil on canvas","6f3ca8b9-fef6-edfc-a71c-3e7b471d5f6c","1889","Netherlands","Post-Impressionism","oil on canvas",""],
+    [196282,"The Prairie on Fire","Alvan Fisher","Oil on canvas","7951054b-f49a-6824-10ab-a3a301f39115","1827","United States","","oil on canvas",""],
+    [862,"Portrait of an Artist","Follower of Frans Hals","Oil on canvas","c95d58bf-fe9e-e5bb-2c71-ab8bad984759","1644","Holland","17th Century","oil on canvas",""],
+    [59894,"The Rommel-Pot Player","Workshop of Frans Hals","Oil on panel","3dea7add-50e5-fe2c-8f05-2fb433a9e4ef","c. 1630","Netherlands","17th Century","oil on panel",""],
+    [120163,"Capture of the Tripoli","Thomas Birch","Oil on canvas","2b219d21-c128-ea2e-cb0b-69d2e9e98e5e","1806–12","Philadelphia","","painting",""],
+    [30901,"The Denial of Saint Peter","Hendrick Terbrugghen","Oil on canvas","4bddb973-9b39-42e4-6c53-795ecdc26dc6","c. 1626","Netherlands","17th Century","oil on canvas",""],
+    [18743,"A Roadside Tavern","Johan Barthold Jongkind","Oil on canvas","2a0cc79d-9f16-29fe-3ff8-98a56e54345f","1863","Holland","Impressionism","oil on canvas",""],
+    [94127,"Crossing the Ford","George Inness","Oil on canvas","74688577-011f-6b8f-bab7-ac459cb9c889","1848","United States","","painting",""],
+    [62735,"Still Life with Cat","Paul Gauguin","Watercolor on cream laid paper","ec366a5f-e152-b4eb-3822-6473f644a21b","c. 1899","France","","watercolor",""],
+    [62460,"The Terrace","Dutch","Oil on canvas","086f1a92-1a07-1805-3321-d238009fcda0","c. 1660","Delft","17th Century","oil on canvas",""],
+    [30701,"The Old Mill","George Inness","Oil on canvas","9c2e39ad-fc3f-356e-cd98-db0038cfe8da","1849","United States","","painting",""],
+    [69780,"The Fountain, Villa Torlonia","John Singer Sargent","Oil on canvas","3f9aa9db-61e1-7060-fdb0-bfd7e41ddd08","1907","Frascati","Impressionism","oil on canvas",""]
+  ],
+  as: [
+    [22938,"Drawing Lots for Prizes","Kitagawa Utamaro","Color woodblock prints","8ea8bc1f-f741-b668-90e3-27f299b36f85","c. 1798","Japan","Japanese","print",""],
+    [7624,"Komurasaki of the Miuraya","Kitagawa Utamaro","Color woodblock print","66c4dafb-2f53-f5ac-b676-32cafbe5b6bd","c. 1800","Japan","Japanese","woodblock print",""],
+    [24465,"Courtesan and Cherry Branch","Toriyama Sekien","Hanging scroll; ink, colors, and gold on silk","af8a3e80-01ab-b2a6-9512-3b9f3c8434d9","1786","Japan","Japanese","hanging scroll",""],
+    [7531,"Shirabyoshi Dancer","Suzuki Harunobu","Color woodblock print","22460087-0248-dc3d-29b4-2234be81172d","c. 1767","Japan","Japanese","woodblock print",""],
+    [146559,"The Gathering at the Orchid Pavilion","Noguchi Shohin","Six-panel screens; ink, colors, and gold on silk","131a927a-05db-f32b-0fe8-b7cad95ebe09","1900","Japan","Japanese","screen",""],
+    [17841,"High Ranking Courtesan","Mihata Jôryû","Ink, color, and gold on silk","f1a559c5-607b-c2a2-0bdd-42f8eaf37bf6","c. 1830/43","Japan","Japanese","hanging scroll",""],
+    [35689,"The Kabuki Actor Ichikawa Danjûrô II","Katsukawa Shunsho","Hanging scroll; Ink and colors on silk","b3b76e1d-0424-e57e-bf52-0750af97226b","1788","Japan","Japanese","hanging scroll",""],
+    [7634,"Landscape of the Four Seasons","Sesson Shukei","Six-panel screens; ink and light color on paper","58d58cdf-ed3d-c641-1910-504ae64b8ce8","About 1560","Japan","Japanese","screen",""],
+    [150406,"Landscape with Daoist Immortals","Dai Jin","Hanging scroll; ink and colors on silk","7739a403-99b6-d151-c892-e93a0b17e4ef","15th-16th century","China","Chinese","hanging scroll",""],
+    [24445,"Beauty Replacing Her Hairpin","Chôbunsai Eishi","Hanging scroll; ink and color on silk","b1dbd48d-6eb6-702d-15a4-2937483af60d","1798","Japan","Japanese","hanging scroll",""],
+    [49229,"Dhanasri Ragini","","Black ink and watercolor on paper","43e90563-6f62-0e3e-0fda-859553118058","18th century","India","South Asian","miniature painting",""],
+    [75361,"The Peach Blossom Spring","Qiu Ying","Handscroll; ink and color on silk","7d5dcd32-b556-6d64-c90e-d195717f633f","Late Ming dynasty","China","Chinese","handscroll",""],
+    [117201,"Daruma","","Hanging scroll; ink, colors, and gold on silk","87491409-87e0-d3cc-8daf-778c8c0c722c","c. 1550","Japan","Japanese","hanging scroll",""],
+    [24545,"A Courtesan Reading a Letter","Chôbunsai Eishi","Hanging scroll; ink and color on silk","c1f48d6b-4afa-1b1d-e78c-c53b3e7bb32f","1820/25","Japan","Japanese","hanging scroll",""],
+    [23481,"Southern Barbarians","","Six-panel screens; ink, colors, and gold on paper","47e71bfe-cd63-345b-cec1-ff35d2e87f8e","mid 17th century","Japan","Japanese","screen",""],
+    [11272,"Maize and Cockscombs","","Six-panel screen; ink, color, and gold on paper","1914a6cb-8ec7-064e-4c99-de41637f889c","mid 17th century","Japan","Japanese","screen",""],
+    [22935,"Beauty Under an Umbrella in the Snow","Suzuki Harunobu","Color woodblock print","dadabea0-c07e-b5b7-f39e-f877d31bb1b4","c. 1770","Japan","Japanese","woodblock print",""],
+    [19832,"The Maple Festival","Kitao Shigemasa","Color woodblock print","d000b304-59ee-7e17-384e-3efac7ff52c1","early 1760s","Japan","Japanese","woodblock print",""],
+    [13451,"A Thatched Pavilion","Luo Mu","Hanging scroll; ink on paper","a9a068d4-f318-a007-ff5d-ca922a9943c9","1693","China","Chinese","hanging scroll",""],
+    [87310,"Al-Mu'tazz Sends Gifts","Mughal","Opaque watercolor and gold on paper","cfc37aba-dbd8-90c8-8b9d-abce8aa4502c","c. 1592-1594","India","South Asian","miniature painting",""],
+    [7633,"Landscape of the Four Seasons","Sesson Shukei","Six-panel screens; ink and light color on paper","2238313e-4e81-a5be-0605-6f2d05e4401f","c. 1560","Japan","Japanese","screen",""],
+    [24463,"Courtesan and Two Attendants","Torii Kiyonobu I","Hanging scroll; ink and colors on silk","3f516ed6-bfd1-aea9-60e0-aee807cc8752","About 1705","Japan","Japanese","hanging scroll",""],
+    [110416,"Samurai","","Hanging scroll; ink and colors on paper","0eb3da5b-2ac6-f9a5-3d65-3e7468c33152","1650/75","Japan","Japanese","hanging scroll",""],
+    [49336,"A Procession Scene with Musicians","Mughal","Opaque watercolor and gold on paper","c0a4ca33-c855-b1d3-c3dc-2eefb580377a","c. 1650","India","South Asian","miniature painting",""],
+    [75538,"Landscape after Huang Gongwang","Wang Yuanqi","Hanging scroll; ink and color on paper","ef334713-4300-07e6-3bfa-522290594226","1701","China","Chinese","hanging scroll",""],
+    [127644,"Autumn Maples with Poem Slips","Tosa Mitsuoki","Six-panel screen; ink, colors, gold leaf on silk","86e919b9-d366-b3ca-d26f-4c16880474a3","c. 1675","Japan","Japanese","screen",""],
+    [151048,"Yang Guifei","Katsukawa Shunsho","Hanging scroll; ink and colors on silk","9d839cee-c9a0-636e-b5e9-89a0cd71d239","1789-92","Japan","Japanese","hanging scroll",""],
+    [46423,"The Five Virtues","Ren Yi","Hanging scroll; ink and colors on paper","3a3b2046-336d-f070-2c60-7fd4fa666b63","1895","China","Chinese","hanging scroll",""],
+    [14027,"Two Beauties on a Veranda","Kitao Masanobu","Hanging scroll; ink and colors on silk","f3e2dcd9-b75b-cb82-760b-75d4a101600e","1802/16","Japan","Japanese","hanging scroll",""],
+    [41426,"Strange Rocks","Gao Yang","Hanging scroll; ink and light color on paper","c407c194-992b-d163-18b6-68c08f86e5ac","early 17th century","China","Chinese","hanging scroll",""],
+    [100487,"Shah Inayat Allah of Sind","","Opaque watercolor on paper","3fbc2de3-cb50-7423-4e40-bfe4845fe71d","c. 1820","India","South Asian","watercolor",""],
+    [12813,"Mount Hôrai","Kano Isen'in","Handscrolls; ink and colors on silk","c2bfbf3c-13a1-034e-ce7f-d4e864c63c24","About 1802–16","Japan","Japanese","hanging scroll",""],
+    [50578,"Portrait of a Beauty","Mughal","Opaque watercolor and gold on paper","1e92bc76-86f8-3b85-740c-af8dc6a9cd2f","17th century","India","mughal","miniature painting",""],
+    [210511,"A Monumental Portrait of a Monkey","","Opaque watercolor and gold on paper","4c44ca9b-ed2f-154a-2d2e-c3f25ff9e7a2","c. 1705–1710","India","South Asian","painting",""],
+    [123402,"Portrait of Ichikawa Danjuro II","Furuyama Moromasa","Hanging scroll; Ink and color on silk","9ce3ae9a-0990-9620-e4ab-3bcdc248566b","1736","Japan","Japanese","hanging scroll",""],
+    [151047,"A Beauty Behind a Screen","Miyagawa Chôshun","Hanging scroll; ink and colors on silk","a7c4bde9-8f14-9b1b-cf66-980554105159","About 1750","Japan","Japanese","hanging scroll",""],
+    [89516,"Four Recruits in White Dhotis","","Opaque watercolor on paper","42855e11-dd90-3f7f-8038-91cbd1a95166","c. 1815-1816","India","South Asian","miniature painting",""],
+    [19055,"Korean Embassy Parade","Hishikawa Moronobu","Hand-colored woodblock prints","e5b19537-5717-89cb-5c15-b82ed465f096","1682","Japan","Japanese","woodblock print",""],
+    [35669,"Seated Beauty","Rifû","Hanging scroll; Ink and colors on silk","a9f65b7c-f11e-131d-5b95-a6581e46d5bf","c. 1730","Japan","Japanese","hanging scroll",""],
+    [14848,"Amir Khusrau Dedicates His Poem","","Opaque watercolor and ink on paper","7d2efddb-6797-f7c7-81f4-1a61fb835275","mid–15th century","India","South Asian","miniature painting",""],
+    [131912,"Royal Women Feeding Fish","","Opaque watercolor on paper","a7e14fce-b22c-a81e-ffb5-0809a239ccaa","c. 1740","India","South Asian","painting",""],
+    [50983,"Spring Arriving in the Han Palace","Yuan Jiang","Hanging scroll; ink and color on silk","51e388a6-7fac-50a8-8daf-1654d5561ac7","1717","China","Chinese","hanging scroll",""],
+    [5157,"The Courtesan Sugawara","Isoda Koryusai","Color woodblock print","9d8e3a2c-91cd-78b3-ded0-d610343edb03","c. 1776/81","Japan","Japanese","woodblock print",""],
+    [4368,"Mitsuke: Ferries Crossing the Tenryu River","Utagawa Hiroshige","Color woodblock print","2920ee93-7e74-393e-c270-d58847eb9af7","c. 1837/42","Japan","Japanese","woodblock print",""],
+    [144918,"Painted Banner of Bodhisattva Maitreya","","Opaque watercolor and gold on cotton","bf0508f3-450f-87fd-13e3-1341a78472ae","16th century","Tibet","Himalayan","thangka",""],
+    [76893,"Young Woman Smoking a Huqqa","","Opaque watercolor and gold on paper","6e7cacee-a632-922d-cf90-7edb5289764a","18th century","India","South Asian","miniature painting",""],
+    [110306,"The Salt Maidens","Chôbunsai Eishi","Hanging scroll; Ink and colors on silk","e98e92ca-d0e2-a2ab-0c84-a56e02c20584","c. 1800","Japan","Japanese","hanging scroll",""],
+    [22599,"Ono no Komachi Washing the Copybook","Torii Kiyonaga","Color woodblock print","451f2445-90da-81c8-fb40-0d3e7057f556","about 1779","Japan","Japanese","woodblock print",""],
+    [131858,"Abhisarika Nayika","","Opaque watercolor and gold on paper","4cb3e735-e0b4-7c8d-5cef-78230983d1be","Mid–18th century","India","South Asian","painting",""],
+    [19318,"The Actor Segawa Kikunojo I","Torii Kiyomasu II","Hand-colored woodblock print","57c8fc9a-6731-7424-a17f-b47e69c91904","1733","Japan","Japanese","woodblock print",""],
+    [76899,"Asavari Ragini","","Opaque watercolor on paper","37a27b5f-013a-87d2-1dc5-5ccbb08cca3f","Mid–to late 17th century","India","South Asian","miniature painting",""]
+  ],
+  is: [
+    [77017,"Illuminated Border with Grotesques","","Manuscript cutting in tempera and gold leaf on vellum","0321f044-43af-f5f1-fafe-39d86f65a875","15th century","France","medieval","tempera",""],
+    [14545,"Viper in a Rocky Garden","","Opaque watercolor and ink on paper","f431df10-2dff-f5f6-6b0f-0199fabd2292","c. 1300","Iran","Islamic","manuscript",""],
+    [91169,"Illuminated Initial H from a Prayerbook","","Manuscript cutting in tempera and gold leaf on parchment","8c88316f-45e9-e5be-a797-7610aeb0be11","15th century","Germany","medieval","pen and ink",""],
+    [28275,"Portrait of an Aged Courtier","Mughal","Opaque watercolor and gold on paper","9fb700af-7a3e-a0e4-6c72-bde01130912a","c. 1680","India","South Asian","miniature",""],
+    [76888,"Page from the St. Petersburg Album","","Opaque watercolor and gold on paper","3a193912-941b-bea3-4969-74bf9171f533","18th century","India","Islamic","album leaf",""],
+    [107340,"Illuminated Manuscript Leaf","","Manuscript cutting in tempera and gold leaf on vellum","144c1cfd-f161-0982-a24f-1e05a1b618ee","n.d.","Europe","medieval","pen and ink",""],
+    [70592,"The Birth of Rustam","Islamic","Opaque watercolor and gold on paper","fcd4bf60-6889-6501-74ed-9eb045e01a4f","c.1620","Iran","Islamic","miniature painting",""],
+    [76900,"Two Girls Performing Kathak","Mughal","Opaque watercolor and gold on paper","01883c5e-cb84-eaad-0b2e-369065b5bfd2","18th century","India","South Asian","miniature painting",""],
+    [131874,"Illuminated Manuscript Leaf","","Manuscript cutting on vellum","eb8851c2-59c3-058e-e1dc-77e829097325","c. 1450","Italy","medieval","pen and ink",""],
+    [87564,"Illuminated Border of Animals","Islamic","Opaque watercolor and gold on paper","6017b234-21e9-799d-58c4-300c47fba6ab","16th century","Iran","Islamic","pen and ink",""],
+    [108749,"Double Page from the Quran","Islamic","Opaque watercolor and gold on paper","3e782ce2-72ab-1dd2-fb2b-02ace263050d","16th century","Iran","Islamic","calligraphy",""],
+    [60235,"Arjuna Slays Karna","","Opaque watercolor and gold on paper","180cdc30-fead-cf71-8f2c-b3fbb929f457","c. 1616-1617","India","Islamic","painting",""],
+    [8210,"Illuminated Initial H in Diaper Pattern","","Manuscript cutting in tempera and gold leaf on vellum","e11dfc91-b8d2-eddd-6339-bd3fef07e6d3","18th century","Europe","medieval","painting",""],
+    [131875,"Illuminated Manuscript Leaf","","Manuscript cutting on vellum","2d4c840b-1a6f-d747-8640-e7bcc4b12940","c. 1450","Italy","medieval","pen and ink",""],
+    [131877,"Illuminated Manuscript Leaf","","Manuscript cutting on vellum","1acec22a-8983-ed14-733d-17b0126c7ab4","c. 1450","Italy","medieval","pen and ink",""],
+    [13145,"Decorated Bookbinding","Islamic","Lacquer and paint on pasteboard","3ee1fa49-d9c5-883d-1f01-1886f5149542","18th century","Iran","Islamic","miniature painting",""],
+    [140588,"Kichik Beg Wounded during Attack","Mughal","Opaque watercolor and gold on paper","1c8c83cd-676f-dbd2-cd54-c61667c2386b","c. 1590","India","mughal","illustration",""],
+    [131873,"Illuminated Manuscript Leaf","","Manuscript cutting on vellum","ad61c5df-05b7-80ca-8edc-6e4f9f626034","c. 1450","Italy","medieval","pen and ink",""],
+    [131871,"Illuminated Initial A","","Manuscript cutting in tempera and gold leaf on vellum","0d128aed-015a-1fac-e013-a2e1a1a9eeda","c. 1450s","Germany","medieval","tempera",""],
+    [21462,"Two Goats from Manafi al-Hayawan","Islamic","Opaque watercolor and ink on paper","1edf3226-78f9-8f33-d8ea-dcdea3d71444","c.1300","Iran","Islamic","miniature painting",""],
+    [131878,"Illuminated Manuscript Leaf","","Manuscript cutting on vellum","b7c6769b-1e41-0b1c-bc4e-16dafd5d3a9b","c. 1450","Italy","medieval","pen and ink",""],
+    [4002,"Page from a Copy of the Quran","Islamic","Ink, colors, and gold on parchment","50e17d48-00fa-0dee-4429-f749a8ae1c31","9th century","Middle East","Islamic","calligraphy",""],
+    [14691,"Bishop at Mass","Master Honoré","Manuscript cutting in tempera and gold leaf on parchment","2fc10d4a-d1e1-4f9a-ba60-aaf19aa27379","c. 1300","France","medieval","tempera",""],
+    [76879,"Prince Riding in Chariot Drawn by Goats","Mughal","Opaque watercolor and gold on paper","b613ef4a-4b31-7e83-c5c0-80954bcdc1c1","c. 1585","India","Islamic","miniature painting",""],
+    [19520,"Crucifixion with the Virgin Mary","","Woodcut illuminated on vellum","890d5c22-6606-381b-5fed-793464ccad82","c. 1485–90","Germany","medieval","woodcut",""],
+    [71546,"Illuminated Initial G from a Prayerbook","","Manuscript cutting in tempera and gold leaf on parchment","097bbf2f-21b6-98c3-b942-4cc3aac866ea","15th century","Netherlands","medieval","tempera",""],
+    [28290,"Portrait of Prince Azam Shah","Mughal","Opaque watercolor and gold on paper","727fce69-637b-1c54-2b12-4a1f9b1988cf","Late 17th century","India","South Asian","miniature",""],
+    [131915,"Lovers in a Zenana Garden at Night","Mughal","Opaque watercolor and gold on paper","5acf227e-4a04-ef83-65e3-84285f9af16d","17th/18th century","India","South Asian","painting",""],
+    [52296,"Courtyard of a Palace","Islamic","Opaque watercolor and ink on paper","bd98c41e-20ec-3dbb-9aa0-b1fe66c97d5a","16th century","Iran","Islamic","miniature painting",""],
+    [77029,"Illuminated Border with Grapes","","Manuscript cutting in tempera and gold leaf on vellum","37f0d007-7c01-0b5d-9345-a48657f3956f","15th century","France","medieval","tempera",""],
+    [72884,"Illuminated Manuscript Leaf","","Manuscript cutting on vellum","53b33d82-e142-bce7-9800-36663c2ef83c","c. 1450","Italy","medieval","pen and ink",""],
+    [159685,"Illuminated Border with Peacock","","Manuscript cutting in tempera on vellum","b8ff4a51-c3b0-2e17-0578-0f3b8fdd14e1","n.d.","Europe","medieval","tempera",""],
+    [131870,"Illuminated Initial G from a Bible","","Manuscript cutting in tempera and gold leaf on parchment","2a9f5e9f-8687-b5a9-83e6-fb743d1a964e","15th century","Netherlands","medieval","tempera",""],
+    [76810,"European Banquet Scene","Mughal","Opaque watercolor and gold on paper","dd426324-06b1-4173-d376-3d7994886021","c. 1600","India","Islamic","miniature painting",""],
+    [76874,"Album Page with Two Sheikhs","Mughal","Ink and watercolor on paper","e9d38c5c-b23f-3a55-7ebb-ebfe2f656251","16th/17th century","India","Islamic","miniature painting",""],
+    [112854,"Seated Virgin and Child","Bernardino India","Pen and brown ink on paper","0fd2f3e1-03fd-e6c2-4202-f1dbf4da0b86","1570/90","Italy","","pen and ink",""]
+  ],
+  dp: [
+    [40,"Andromeda","Jan Saenredam","Engraving on cream laid paper","3a1b15fe-896a-c54c-9e70-c9373262564d","1601","Netherlands","","engraving",""],
+    [2171,"Salisbury Cathedral: the Rainbow","David Lucas","Mezzotint with etching on cream wove paper","54c8b002-99a8-a416-f4e7-a0126e1e5c98","1834","England","","mezzotint",""],
+    [9484,"Here Eudoxie take my bear skin","Honoré-Victorin Daumier","Lithograph on white wove paper","356ed3ab-74ca-ae08-5660-2da2a81c1208","1848","France","","lithograph",""],
+    [105719,"Man of Sorrows","","Woodcut hand-colored with watercolor on cream laid paper","c9fafce8-b78a-1522-f973-94ab72417560","1465/70","Germany","","woodcut",""],
+    [34,"Joseph Sold by his Brothers","Master of the Die","Engraving on paper","2238572f-ad2a-110e-0eda-78dc50b8e13d","1533","Italy","","engraving",""],
+    [18307,"Shirasuka: Shiomi Slope","Utagawa Hiroshige","Color woodblock print","b0416125-7910-a0a3-75bb-b01f935c2af3","1847-52","Japan","Japanese","woodblock print",""],
+    [150770,"Supper after the Masked Ball","Thomas Couture","Woodcut on tan wove paper","85e6ea15-bc28-da6d-90bc-a69ce8281fbb","c. 1855","France","","woodcut",""],
+    [5187,"Setting Sun","Camille Pissarro","Aquatint and drypoint on buff laid paper","01bf92a8-b1b8-248b-b0f4-0d9f2f7a653b","1879","France","","aquatint",""],
+    [21078,"Portrait of Stéphane Mallarmé","Paul Gauguin","Etching and drypoint on cream Japanese laid paper","8bac7318-9d26-1079-37d0-2a11069e52ba","1891","France","","etching",""],
+    [7113,"Manet Seated","Hilaire Germain Edgar Degas","Etching and drypoint on white wove paper","90d3e3d7-382a-599e-e899-ec21afeaaa3f","1864–65","France","","etching",""],
+    [60710,"At the Age of Twenty","Félix Edouard Vallotton","Woodcut on cream wove paper","cc4b529c-1343-6498-88e2-df92fb7c7cfc","1894","France","","woodcut",""],
+    [6083,"Self-Portrait","Caspar David Friedrich","Woodcut on paper","325f3bd4-b53d-ddd3-e3c4-80ffaf38aba2","n.d.","Germany","","woodcut",""],
+    [18170,"Saint Simon","Master F.V.B.","Engraving on paper","a8422449-3c69-f01f-d1f4-b2faea1a303c","c. 1500","Bruges","","engraving",""],
+    [158299,"All in the Gay and Golden Weather","Winslow Homer","Wood engraving on paper","e7159b86-3190-d0fe-f427-9b25432cffa8","1869","United States","","wood engraving",""],
+    [56,"Anne of Austria, Queen of France","Robert Nanteuil","Engraving on paper","862d8842-708f-ebff-1f4c-e49a8ef51283","1660","France","","engraving",""]
+  ],
+  md: [
+    [71106,"Pope Pius II","Vecchietta","Manuscript cutting in tempera and gold leaf on parchment","a08d47f8-5d0f-53b5-2b5e-c1d7fda55a89","1464","Italy","medieval","tempera",""],
+    [11786,"Saint in a Historiated Initial","Cristoforo Cortese","Manuscript cutting in tempera and gold leaf on parchment","b3f721e7-ed4a-5aba-bc53-97c083bb0181","c. 1430","Italy","medieval","tempera",""],
+    [80905,"The Murder of Thomas Becket","Nicolas Brouwer","Manuscript cutting with tempera and gold leaf on parchment","2d195c99-00eb-7ba0-d120-29b9d1f1fa9f","1430/40","Flanders","medieval","tempera",""],
+    [8621,"Speculum Humanae Salvationis","","Manuscript with drawings in pen and inks on vellum","9dda2681-8fdf-2113-afd0-0bb2e7503c4f","1382/1406","England","medieval","pen and ink",""],
+    [97442,"The Four Evangelists","Giorgio Giulio Clovio","Tempera and gold paint on vellum","0de8cbff-d420-2efd-9cc1-3a59c34ef44e","1572","Italy","medieval","tempera",""],
+    [71543,"Prophet in a Historiated Initial","Silvestro dei Gherarducci","Manuscript cutting in tempera and gold leaf on vellum","234e64a5-848f-e67a-c3bc-90f842675fb8","1392/99","Italy","medieval","tempera",""],
+    [11802,"Decorated Initial G with Flowers","","Manuscript cutting in tempera and gold leaf on vellum","3c5a4ebc-3d58-5b0e-42b7-f4563bcfe939","14th century","Europe","medieval","tempera",""],
+    [4719,"Female Saint in a Historiated Initial","Master of the Dominican Effigies","Manuscript cutting in tempera and gold leaf on parchment","3fa2ef5b-ba12-b8ad-860f-aefbf0af906e","1330/40","Italy","medieval","tempera",""],
+    [45517,"Angel in a Historiated Initial","Neri da Rimini","Manuscript cutting in tempera and gold leaf on parchment","69579f50-7664-3cc4-31a7-8478935ea66c","1300/10","Italy","medieval","tempera",""],
+    [11809,"Decorated Initial M with Flowers","","Manuscript cutting in tempera and gold leaf on vellum","7ea102ee-3e37-2931-8c55-028ffb4dc68b","14th century","Europe","medieval","tempera",""],
+    [103419,"The Mass of St. Gregory","Willem Vrelant","Manuscript cutting in tempera and liquid gold on parchment","65430d24-f2ef-f0dd-a33a-c7c57598c36a","1460/70","Netherlands","medieval","tempera",""],
+    [11782,"Praying Saint with Christ","Neri da Rimini","Manuscript cutting in tempera and gold leaf on parchment","308fb5b0-97a5-fe9d-1c25-783ba98b621b","c. 1300","Italy","medieval","tempera",""],
+    [71559,"The Entombment","Jean Colombe","Manuscript cutting in tempera and gold paint on parchment","f68b33da-7289-9c95-bd12-e5cc2445e3e2","c. 1480","France","medieval","tempera",""],
+    [72107,"Christ and a Pharisee","Master of the Cypresses","Manuscript cutting in tempera and gold leaf on parchment","296456f4-d84b-3595-c83b-658d9d5526a2","1430/90","Spain","medieval","tempera",""],
+    [11798,"Decorated Initial D with Acanthus Leaves","","Manuscript cutting in tempera and gold leaf on vellum","48a2360b-8f69-4694-42e5-70bc3a78565b","14th century","Europe","medieval","tempera",""],
+    [71532,"The Nativity in a Historiated Initial","Master of the Brussels Initials","Manuscript cutting in tempera and gold leaf on parchment","f689f9b6-84dd-3849-2aab-3e5677e4efc1","c. 1390","Italy","medieval","tempera",""],
+    [14705,"Decorated Initial G with Leaves","","Manuscript cutting in tempera and gold leaf on vellum","1e094ff6-8274-d0c2-d314-4dd0626e03fb","14th century","Europe","medieval","tempera",""],
+    [71515,"Cycle of Old and New Testament Images","","Manuscript with miniatures on parchment","1395e7b9-72ec-b40a-590d-82e5c21ec320","c. 1250","Northern France","medieval","pen and ink",""],
+    [14694,"St. Francis of Assisi with Donors","","Manuscript cutting in tempera and gold leaf on parchment","5201d68a-5b91-4adb-8130-b11f7756d003","c. 1400","Italy","medieval","tempera",""],
+    [103418,"The Coronation of the Virgin","Willem Vrelant","Manuscript cutting in tempera and liquid gold on parchment","8c41c441-3e34-5a6e-f385-e98cf96e9b64","1460/70","Netherlands","medieval","tempera",""],
+    [51595,"Saint Gregory as Author","School of Weingarten Abbey","Opaque watercolor on parchment","db1bd28c-9e96-b641-886f-196d44a92bbc","1188/1200","Germany","medieval","watercolor",""],
+    [7584,"The Marriage of Hosea and Gomer","","Tempera and gold leaf on parchment","92b33fcd-033a-78f0-2c07-16e5ff8cbfa2","1345/48","England","medieval","tempera",""],
+    [5571,"The Last Judgment","Egregius Pictor Franciscus","Manuscript cutting in tempera and gold leaf on parchment","836a64e8-ba94-c0c0-407b-1a5dabd66f79","c. 1470","France","medieval","tempera",""],
+    [198027,"Stonyhurst Hours","Beaufort Saints Group","Manuscript in pen and colored inks with gilding on vellum","029f17a1-1263-7bfb-da09-a6e33b59922e","c. 1400–10","Flanders","medieval","manuscript",""],
+    [123643,"The Trinity and Saints in Paradise","Egregius Pictor Franciscus","Tempera and gold leaf on vellum","d5e530dd-02d3-db01-0c34-f5f8d4da72d8","mid–15th century","France","medieval","tempera",""],
+    [11804,"Decorated Initial L with Flowers","","Manuscript cutting in tempera and gold leaf on vellum","5a4cf869-751e-4e4b-feda-21cc464cf8ac","14th century","Europe","medieval","tempera",""],
+    [71519,"The Visitation from a Book of Hours","Master of the Privileges of Ghent","Manuscript with miniatures in gold leaf and tempera on parchment","412a88e7-f202-4acd-39c1-6e5ed219162e","c. 1440-1445","Flanders","medieval","manuscript",""],
+    [95389,"Latin Vulgate Bible","","Manuscript with historiated initials in tempera and gold leaf on parchment","638c2124-68c8-82be-b250-1d7b7f5ad9ff","1230/40","France","medieval","manuscript",""],
+    [13230,"The Flagellation and The Crucifixion","","Opaque watercolor and gold leaf on parchment","089d5c1e-3e15-3974-8130-635cf1e82cec","about 1239","Germany","medieval","tempera",""],
+    [80903,"Leaf from a Picture Cycle","","Opaque watercolor and ink on parchment","3e2768f3-0d41-c57f-e424-0cbab81e4e35","1325/50","France","medieval","tempera",""]
+  ]
+};
+
+const CHICAGO_IIIF = "https://www.artic.edu/iiif/2";
+
+// ══════════════════════════════════════════════════════════════
+// CATEGORIES
+// Met uses pre-embedded data, Chicago uses live API
+// ══════════════════════════════════════════════════════════════
+const CATS = [
+  { id: "mix",                label: "Mix of All",           source: "mix" },
+  { id: "european-paintings", label: "European Paintings",   source: "both", metKey: "eu", chicagoKey: "eu" },
+  { id: "asian-art",         label: "Asian Art",            source: "both", metKey: "as", chicagoKey: "as" },
+  { id: "islamic-art",       label: "Islamic Art",          source: "both", metKey: "is", chicagoKey: "is" },
+  { id: "drawings-prints",   label: "Drawings & Prints",   source: "both", metKey: "dp", chicagoKey: "dp" },
+  { id: "medieval-art",      label: "Medieval Art",         source: "both", metKey: "md", chicagoKey: "md" },
+  { id: "modern-art",        label: "Modern & Contemporary", source: "chicago", chicagoKey: "modern" },
+];
+
+let cache = {}, active = CATS[0].id, cur = null;
+let gk = localStorage.getItem("vv_gk") || "";
+
+// ══════════════════════════════════════════════════════════════
+// EXPAND MET DATA — convert compact array format to full objects
+// ══════════════════════════════════════════════════════════════
+function expandMet(arr) {
+  return arr.map(r => ({
+    id: r[0],
+    title: r[1],
+    artist: r[2],
+    date: r[6] || "",
+    dept: "",
+    medium: r[3],
+    culture: r[7] || "",
+    period: r[8] || "",
+    cls: r[9] || "",
+    sm: `https://images.metmuseum.org/CRDImages/${r[4]}/web-large/${r[5]}`,
+    lg: `https://images.metmuseum.org/CRDImages/${r[4]}/original/${r[5]}`,
+    url: `https://www.metmuseum.org/art/collection/search/${r[0]}`,
+    tags: r[10] ? r[10].split("|") : [],
+    imageId: null,
+    source: "met"
+  }));
+}
+
+// ══════════════════════════════════════════════════════════════
+// IMAGE HELPERS
+// ══════════════════════════════════════════════════════════════
+function chicagoImg(imageId, w) {
+  if (!imageId) return "";
+  return `${CHICAGO_IIIF}/${imageId}/full/${w || 843},/0/default.jpg`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// EXPAND CHICAGO — convert compact arrays to artwork objects
+// Format: [id, title, artist, medium, image_id, date, culture, style, classification, tags_pipe]
+// ══════════════════════════════════════════════════════════════
+function expandChicago(arr) {
+  return arr.map(r => ({
+    id: r[0], title: r[1], artist: r[2], date: r[5] || "",
+    dept: "Modern & Contemporary", medium: r[3], culture: r[6] || "",
+    period: r[7] || "", cls: r[8] || "",
+    sm: chicagoImg(r[4], 400),
+    lg: chicagoImg(r[4], 1686),
+    url: `https://www.artic.edu/artworks/${r[0]}`,
+    tags: r[9] ? r[9].split("|") : [],
+    imageId: r[4], source: "chicago",
+  }));
+}
+
+// ══════════════════════════════════════════════════════════════
+// SHUFFLE
+// ══════════════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ══════════════════════════════════════════════════════════════
+// MET FETCH — pre-embedded data, pool-based "load more"
+// ══════════════════════════════════════════════════════════════
+let metPool = {}; // { catId: { items: [...expanded...], pos: 0 } }
+
+function fetchMet(cat, count) {
+  const want = count || 12;
+  if (!metPool[cat.id]) {
+    const key = cat.metKey;
+    const all = expandMet(MET_DATA[key] || []);
+    metPool[cat.id] = { items: shuffle(all), pos: 0 };
+  }
+  const pool = metPool[cat.id];
+  const result = pool.items.slice(pool.pos, pool.pos + want);
+  pool.pos += want;
+  return result; // synchronous, compatible with async
+}
+
+// ══════════════════════════════════════════════════════════════
+// CHICAGO FETCH — from embedded data (no CORS issues from file://)
+// ══════════════════════════════════════════════════════════════
+let chicagoPool = {}; // { key: { items: [...], pos: 0 } }
+
+function fetchChicago(cat, count) {
+  const want = count || 12;
+  const key = cat.chicagoKey || "modern";
+  if (!chicagoPool[key]) {
+    chicagoPool[key] = { items: shuffle(expandChicago(CHICAGO_DATA[key] || [])), pos: 0 };
+  }
+  const pool = chicagoPool[key];
+  const result = pool.items.slice(pool.pos, pool.pos + want);
+  pool.pos += want;
+  return result;
+}
+
+// ══════════════════════════════════════════════════════════════
+// BOTH FETCH — combine Met and Chicago data
+// ══════════════════════════════════════════════════════════════
+function fetchBoth(cat, count) {
+  const want = count || 12;
+  const metItems = fetchMet(cat, Math.ceil(want / 2));
+  const chiItems = fetchChicago(cat, Math.floor(want / 2));
+  return shuffle([...metItems, ...chiItems]).slice(0, want);
+}
+
+// ══════════════════════════════════════════════════════════════
+// MIX FETCH — pull from embedded Met data + Chicago API
+// ══════════════════════════════════════════════════════════════
+function fetchMix(count) {
+  const want = count || 12;
+  const all = [];
+  const cats = shuffle(CATS.filter(c => c.id !== "mix"));
+  for (const c of cats) {
+    try {
+      if (c.source === "both") all.push(...fetchBoth(c, 3));
+      else if (c.source === "met") all.push(...fetchMet(c, 3));
+      else all.push(...fetchChicago(c, 3));
+    } catch {}
+    if (all.length >= want) break;
+  }
+  return shuffle(all).slice(0, want);
+}
+
+// ══════════════════════════════════════════════════════════════
+// UNIFIED FETCH
+// ══════════════════════════════════════════════════════════════
+function fetchForCat(cat, count) {
+  if (cat.source === "mix") return fetchMix(count);
+  if (cat.source === "both") return fetchBoth(cat, count);
+  if (cat.source === "met") return fetchMet(cat, count);
+  return fetchChicago(cat, count);
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  renderCats(); loadCat(active); setupModal(); setupSettings(); setupLoadMore();
+});
+
+function renderCats() {
+  const c = document.getElementById("cats");
+  c.innerHTML = CATS.map(x => `<button class="cat${x.id===active?' on':''}" data-id="${x.id}">${x.label}</button>`).join("");
+  c.querySelectorAll(".cat").forEach(b => b.addEventListener("click", () => {
+    active = b.dataset.id;
+    c.querySelectorAll(".cat").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    loadCat(active);
+  }));
+}
+
+// ══════════════════════════════════════════════════════════════
+// LOAD CATEGORY
+// ══════════════════════════════════════════════════════════════
+function loadCat(id) {
+  const g = document.getElementById("grid");
+  if (cache[id]) { render(cache[id]); showLoadMore(true); return; }
+
+  g.innerHTML = `<div class="state"><span class="spin"></span> Loading</div>`;
+  showLoadMore(false);
+  const cat = CATS.find(c => c.id === id);
+
+  try {
+    const arts = fetchForCat(cat, 18);
+    if (!arts.length) {
+      g.innerHTML = `<div class="state">No artworks found</div>`;
+      showLoadMore(false);
+      return;
+    }
+    cache[id] = arts;
+    render(arts);
+    showLoadMore(true);
+  } catch(e) {
+    console.error("loadCat error:", e);
+    g.innerHTML = `<div class="state">Failed to load -- try again</div>`;
+    showLoadMore(false);
+  }
+}
+
+function render(arts) {
+  const g = document.getElementById("grid");
+  g.innerHTML = arts.map(a => `
+    <div class="card" data-id="${a.id}">
+      <img class="card-img" src="${a.sm}" alt="${a.title}" loading="lazy">
+      <div class="card-text">
+        <div class="card-title">${a.title}</div>
+        <div class="card-meta">${a.artist}${a.date ? `, ${a.date}` : ""}</div>
+      </div>
+    </div>`).join("");
+  g.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => {
+    const id = isNaN(c.dataset.id) ? c.dataset.id : +c.dataset.id;
+    const a = cache[active]?.find(x => x.id === id);
+    if (a) openArt(a);
+  }));
+}
+
+// ══════════════════════════════════════════════════════════════
+// LOAD MORE
+// ══════════════════════════════════════════════════════════════
+function showLoadMore(show) {
+  document.getElementById("loadMoreWrap").style.display = show ? "flex" : "none";
+}
+
+function setupLoadMore() {
+  document.getElementById("loadMoreBtn").addEventListener("click", loadMore);
+}
+
+function loadMore() {
+  const btn = document.getElementById("loadMoreBtn");
+  btn.disabled = true; btn.textContent = "Loading...";
+  const cat = CATS.find(c => c.id === active);
+
+  try {
+    const existing = cache[active] || [];
+    const existingIds = new Set(existing.map(a => a.id));
+    const newArts = fetchForCat(cat, 18);
+    const unique = newArts.filter(a => !existingIds.has(a.id));
+
+    if (unique.length === 0) {
+      btn.textContent = "No more artworks";
+      setTimeout(() => { btn.textContent = "Load more"; btn.disabled = false; }, 2000);
+      return;
+    }
+
+    cache[active] = [...existing, ...unique];
+    render(cache[active]);
+  } catch(e) {
+    console.error("loadMore error:", e);
+  } finally {
+    btn.disabled = false; btn.textContent = "Load more";
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════════════════════
+function setupModal() {
+  document.getElementById("modalClose").addEventListener("click", closeM);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeM(); });
+  document.getElementById("genBtn").addEventListener("click", gen);
+  document.getElementById("copyBtn").addEventListener("click", copy);
+}
+
+function openArt(a) {
+  cur = a;
+  document.getElementById("modalImg").src = a.lg;
+  document.getElementById("mTitle").textContent = a.title + (a.date ? ` (${a.date})` : "");
+  document.getElementById("mArtist").textContent = a.artist + (a.culture ? ` -- ${a.culture}` : "");
+  const link = document.getElementById("mUrl");
+  link.href = a.url;
+  if (a.source === "met") link.textContent = "View on metmuseum.org \u2197";
+  else link.textContent = "View on artic.edu \u2197";
+  const tags = [a.dept, a.medium, a.culture, a.period, a.cls, ...a.tags].filter(Boolean);
+  document.getElementById("mTags").innerHTML = [...new Set(tags)].slice(0, 5).map(t => `<span class="m-tag">${t}</span>`).join("");
+  document.getElementById("promptOut").classList.remove("show");
+  document.getElementById("genLabel").textContent = "Generate";
+  document.getElementById("genBtn").disabled = false;
+  document.getElementById("genSpin").style.display = "none";
+  document.getElementById("modal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  loadRel(a);
+}
+
+function closeM() {
+  document.getElementById("modal").classList.remove("open");
+  document.body.style.overflow = "";
+  cur = null;
+}
+
+// ══════════════════════════════════════════════════════════════
+// RELATED ARTWORKS
+// ══════════════════════════════════════════════════════════════
+async function loadRel(a) {
+  const g = document.getElementById("relGrid");
+  g.innerHTML = `<div class="state" style="grid-column:1/-1;padding:12px 0"><span class="spin"></span></div>`;
+
+  try {
+    // Gather all artworks and find culturally related ones
+    let pool = [];
+    for (const key in cache) pool.push(...(cache[key] || []));
+    for (const key in metPool) pool.push(...(metPool[key]?.items || []));
+    for (const key in chicagoPool) pool.push(...(chicagoPool[key]?.items || []));
+    const seen = new Set();
+    pool = pool.filter(d => { if (seen.has(d.id) || d.id === a.id) return false; seen.add(d.id); return true; });
+
+    // Score by similarity
+    const rel = pool.map(d => {
+      let s = 0;
+      if (d.source === a.source) s += 2;
+      if (a.culture && d.culture && d.culture === a.culture) s += 5;
+      if (a.culture && d.culture && (d.culture.includes(a.culture) || a.culture.includes(d.culture))) s += 3;
+      if (a.period && d.period && d.period === a.period) s += 3;
+      if (a.cls && d.cls && d.cls.toLowerCase() === a.cls.toLowerCase()) s += 2;
+      if (a.artist && d.artist && a.artist === d.artist) s += 4;
+      s += Math.random() * 0.5;
+      return { ...d, _s: s };
+    }).sort((a, b) => b._s - a._s).slice(0, 6);
+
+    if (!rel.length) { g.innerHTML = ""; return; }
+    g.innerHTML = rel.map(r => `<img class="rel-thumb" src="${r.sm}" alt="${r.title}" title="${r.title}" data-id="${r.id}">`).join("");
+    g.querySelectorAll(".rel-thumb").forEach(t => t.addEventListener("click", () => {
+      const id = isNaN(t.dataset.id) ? t.dataset.id : +t.dataset.id;
+      for (const c in cache) { const f = cache[c].find(x => x.id === id); if (f) { openArt(f); return; } }
+    }));
+  } catch { g.innerHTML = ""; }
+}
+
+function fetchRelatedForPrompt(a) {
+  // Gather ALL loaded artworks across every category cache
+  let pool = [];
+  for (const key in cache) {
+    pool.push(...(cache[key] || []));
+  }
+  // Also pull from raw data pools for more options
+  for (const key in metPool) {
+    pool.push(...(metPool[key]?.items || []));
+  }
+  for (const key in chicagoPool) {
+    pool.push(...(chicagoPool[key]?.items || []));
+  }
+  // Deduplicate
+  const seen = new Set();
+  pool = pool.filter(d => { if (seen.has(d.id) || d.id === a.id) return false; seen.add(d.id); return true; });
+
+  // Score each artwork by similarity to the selected one
+  function similarity(d) {
+    let score = 0;
+    // Same source museum is a strong signal
+    if (d.source === a.source) score += 2;
+    // Culture match (e.g. both "France", both "Japan")
+    if (a.culture && d.culture && d.culture === a.culture) score += 5;
+    // Partial culture overlap (e.g. "French" in tags)
+    if (a.culture && d.culture && (d.culture.includes(a.culture) || a.culture.includes(d.culture))) score += 3;
+    // Period/style match
+    if (a.period && d.period && d.period === a.period) score += 3;
+    // Same classification (Paintings, Prints, etc.)
+    if (a.cls && d.cls && d.cls.toLowerCase() === a.cls.toLowerCase()) score += 2;
+    // Tag overlap
+    const aTags = new Set((a.tags || []).map(t => t.toLowerCase()));
+    for (const t of (d.tags || [])) { if (aTags.has(t.toLowerCase())) score += 1; }
+    // Same artist is ideal
+    if (a.artist && d.artist && a.artist === d.artist) score += 4;
+    // Small random tiebreaker for variety
+    score += Math.random() * 0.5;
+    return score;
+  }
+
+  return pool
+    .map(d => ({ ...d, _score: similarity(d) }))
+    .sort((a, b) => b._score - a._score)
+    .slice(0, 4)
+    .map(d => ({ title: d.title, artist: d.artist, img: d.lg, url: d.url }));
+}
+
+// ══════════════════════════════════════════════════════════════
+// GENERATE PROMPT
+// ══════════════════════════════════════════════════════════════
+async function gen() {
+  if (!cur) return;
+  const btn = document.getElementById("genBtn"), lbl = document.getElementById("genLabel"), sp = document.getElementById("genSpin");
+  btn.disabled = true; lbl.textContent = "Generating"; sp.style.display = "inline-block";
+  try {
+    gk = localStorage.getItem("vv_gk") || "";
+    const relatedArts = fetchRelatedForPrompt(cur);
+    let txt = gk ? await genAI(cur, gk) : genMeta(cur);
+    txt += buildImg(cur, relatedArts);
+    document.getElementById("promptText").textContent = txt;
+    document.getElementById("promptOut").classList.add("show");
+  } catch(e) {
+    document.getElementById("promptText").textContent = `Error: ${e.message}`;
+    document.getElementById("promptOut").classList.add("show");
+  } finally { btn.disabled = false; lbl.textContent = "Generate"; sp.style.display = "none"; }
+}
+
+function genMeta(a) {
+  const tags = [a.culture, a.period, a.cls, a.dept, ...a.tags].filter(Boolean);
+  const vibe = [...new Set(tags)].slice(0, 12).join(", ").toLowerCase();
+  const P = {
+    Japan:    ["#2b1810","#c4956a","#3d6b5e","#d4a574","#1a2332","#8b7355","#e8d5b7"],
+    China:    ["#8b0000","#d4a574","#2d4a2d","#f0d68c","#1a1a2e","#c49a40","#e8d5b7"],
+    France:   ["#2c3e6b","#d4a574","#8b6d5c","#e8dcc8","#6b4c3b","#a8c4d0","#f5efe6"],
+    Italy:    ["#8b3a3a","#d4a574","#2d4a2d","#e8d5b7","#4a3728","#c49a40","#f0e8d8"],
+    India:    ["#8b4513","#d4a574","#2d6b4e","#f0d68c","#6b1a1a","#c49a40","#f5efe6"],
+    Iran:     ["#1a4a6b","#c49a40","#2d4a2d","#e8dcc8","#6b3a1a","#d4a574","#f0e8d8"],
+    Egypt:    ["#8b6914","#d4a574","#2d4a2d","#f0d68c","#3d2b1a","#c49a40","#f5f0e8"],
+    America:  ["#1a3a5c","#c49a40","#5c4033","#e8dcc8","#2d4a2d","#d4a574","#f5f0e8"],
+    default:  ["#2c2a25","#c49a40","#6b6560","#e8d5b7","#3d6b5e","#d4a574","#f5f0e8"],
+  };
+  const k = Object.keys(P).find(k => (a.culture + a.dept + a.period).includes(k)) || "default";
+  const colors = P[k];
+  const ref = `${a.title} by ${a.artist}${a.date ? ` (${a.date})` : ""} -- ${a.dept}${a.culture ? `, ${a.culture}` : ""}${a.period ? ` (${a.period})` : ""}.`;
+  const mood = a.culture || a.dept || "this artistic tradition";
+  const medium = a.medium ? a.medium.toLowerCase() : "traditional craftsmanship";
+  return genBrief(a, ref, mood, medium, colors, vibe);
+}
+
+function genBrief(a, ref, mood, medium, colors, vibe) {
+  return `Design Brief -- Artwork-Inspired Website
+
+## Core Philosophy
+The artwork is the emotional anchor of this website. Show it ONCE, beautifully, as a prominent centerpiece in the hero -- like a painting hung on a gallery wall. Then let the artwork's color palette, mood, and typography carry every other section. The rest of the page is clean, modern, and elegant -- deeply inspired by the painting but not covered in it.
+
+Think: a high-end gallery or museum website where the art speaks for itself in one powerful moment, and the surrounding design echoes its soul.
+
+## RULES
+- Show the primary artwork ONCE prominently in the hero (split-screen or standalone showcase -- NOT as a background-image behind text)
+- Text NEVER overlaps any image. Text is always on solid white or solid colored backgrounds.
+- NEVER put the artwork in a decorative picture frame or ornate bordered box.
+- NEVER use thin horizontal image strips as section dividers.
+- Page background is white (#ffffff) or very near-white.
+- Related artworks appear as card images or a gallery row -- clean, no gimmicks.
+
+## Artwork Reference
+${ref}
+Medium: ${medium}
+
+This painting is your design muse. Its colors become your palette. Its mood becomes your atmosphere. Its medium informs your textures. Show it proudly once, then let its influence flow through every pixel.
+
+## Mood & Atmosphere
+${mood}. The design should feel ${vibe || "refined, artistic, contemporary"} -- like stepping into a beautifully curated gallery where this artwork is the featured piece.
+
+## Color Palette (sampled from the artwork)
+Primary:    ${colors[0]}  -- headings, key UI, nav elements
+Secondary:  ${colors[1]}  -- accents, buttons, links, hover states, decorative lines
+Neutral:    ${colors[2]}  -- body text, icons, secondary elements
+Surface:    ${colors[3]}  -- card backgrounds, alternating section tints (keep light)
+Muted:      ${colors[4]}  -- borders, dividers, subtle details
+Warm:       ${colors[5]}  -- highlights, callouts, badges, gradient accents
+Background: #ffffff       -- page background is white
+
+Use these colors boldly. They come from a masterwork painting -- they belong together. Use them for headings, accent lines, colored sections, gradients, card borders, hover states. One section can use a deep color (Primary or a blend) as a full-width colored background with white text for dramatic contrast.
+
+## Typography
+Choose fonts that channel the artwork's character:
+- Classical or traditional artwork: refined serif headings (Cormorant Garamond, Playfair Display, DM Serif Display) + clean sans body (Inter, DM Sans)
+- Modern or geometric artwork: bold sans headings (Space Grotesk, Syne, Outfit) + readable body (Inter, DM Sans)
+- Handmade or expressive artwork: humanist serif headings (Libre Baskerville, Source Serif, Lora) + warm sans body (DM Sans, Nunito)
+
+Headings: large, expressive, in Primary color
+Body: 16-18px, comfortable, in Neutral color
+Labels/captions: small, lightweight, letter-spaced, in Muted color
+Pull quotes: larger italic, in Secondary color
+
+## Layout
+Clean, spacious, gallery-like:
+- Generous whitespace between sections (80-120px padding)
+- Single column or asymmetric 2-column grids
+- Clear visual hierarchy -- one focal point per section
+- Consider one COLORED SECTION (using Primary color background + white text) for a quote or call-to-action
+
+## Hero Section -- THE ARTWORK SHOWCASE
+The hero is where the artwork lives. Choose ONE of these approaches:
+
+OPTION A - SPLIT-SCREEN HERO:
+The artwork fills one half (left or right) of the hero. The other half is a solid white or light background with the headline, subtitle, and CTA button. The artwork side has NO text overlapping it. Clean edge where image meets text panel.
+CSS: display:grid; grid-template-columns:1fr 1fr; The image side uses object-fit:cover; height:100vh or 80vh.
+
+OPTION B - STANDALONE SHOWCASE:
+A centered layout: headline and subtitle first (on white), then the artwork displayed below as a large standalone image (max-width 900px, centered, subtle box-shadow: 0 8px 40px rgba(0,0,0,0.1)). The artwork is the hero's visual payoff. No text on top of it. Below the image, a small caption with the artwork title and artist.
+
+OPTION C - OFFSET EDITORIAL:
+The artwork is large but offset to one side (e.g. right-aligned, 55-60% of viewport width). Headline text is positioned on the opposite side, vertically centered. The image and text don't overlap. The asymmetry creates editorial tension.
+
+In ALL options: text is on a solid background, never over the image. The artwork is displayed with respect -- large, clean, well-lit.
+
+## Image Usage for the Rest of the Page
+After the hero, the artwork image should appear only 1-2 more times as small accents:
+- A small circular crop (50-70px, border-radius:50%) next to a quote, in the about section, or in the footer
+- A tiny detail crop as a decorative element near a section heading
+
+For RELATED ARTWORKS (see Image Assets below): display them as clean rectangular cards in a grid or horizontal row. Each gets a different artwork. Style them simply: border-radius 8px, subtle shadow, no frames, no hover gimmicks beyond a gentle scale. Use them as gallery items, portfolio pieces, or editorial illustrations.
+
+BANNED:
+- Artwork as a full-bleed background-image behind text
+- Artwork in a decorative picture frame with borders/padding
+- Text overlapping any artwork image at any opacity
+- Thin horizontal image strips between sections
+- Artwork at low opacity as a ghost/watermark background
+- Repeating the same artwork image more than 3 times total
+
+## Texture & Surface
+- Surfaces are mostly white with subtle warmth from the palette
+- Use thin colored accent lines (1-2px, in Secondary color) as section separators
+- Cards can have a very light Surface-color tint
+- One section can use a full-width colored background (Primary or a gradient of 2 palette colors) for visual rhythm
+- Subtle box-shadows to create depth
+
+## Layout Restraint
+Less is more:
+- Maximum 3-4 feature/service/project cards
+- Generous whitespace between sections
+- One focal point per section
+- Prefer clean grids over complex layouts
+
+## Keywords & Vibe
+${vibe || "gallery, refined, editorial, artistic, clean, modern, elegant, curated"}`;
+}
+
+async function genAI(a, key) {
+  const instruction = "You are analyzing an artwork to create a design brief for a gallery-style website. The artwork is shown ONCE prominently in the hero (split-screen or standalone), then its colors and mood carry the rest of the design on a white page. Extract: (1) Mood -- 2-3 evocative sentences. (2) Color Palette -- 6 specific hex colors (primary, secondary, neutral, surface, muted, warm) sampled from the artwork. Background is always white. (3) Typography -- 2 specific Google Fonts that match the artwork's character. (4) Hero approach -- recommend split-screen, standalone showcase, or offset editorial, and explain why it suits this artwork. (5) Texture notes -- how the medium (oil, woodblock, watercolor, etc.) should influence surface treatments. (6) Keywords -- 8-12 adjectives. Be specific with hex values. Keep it concise.";
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: "meta-llama/llama-4-scout-17b-16e-instruct", max_tokens: 2000, temperature: 0.7,
+      messages: [
+        { role: "system", content: "You are an expert web designer who creates gallery-style websites inspired by artworks. The artwork is displayed once prominently in the hero section, then its color palette and mood guide the rest of the page design on a white background. Extract rich, accurate hex colors from the image. Recommend typography and layout approaches that channel the artwork's character. Be specific and concise." },
+        { role: "user", content: [
+          { type: "image_url", image_url: { url: a.lg } },
+          { type: "text", text: `Analyze this artwork:\n\nTitle: ${a.title}\nArtist: ${a.artist}\nDate: ${a.date}\nMedium: ${a.medium}\nCulture: ${a.culture}\nPeriod: ${a.period}\n\n${instruction}\n\nFormat as a clean Design Brief with ## headers. Respond with ONLY the brief, no preamble.` }
+        ]}
+      ]
+    })
+  });
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error?.message || `API ${r.status}`); }
+  return (await r.json()).choices?.[0]?.message?.content || "Failed.";
+}
+
+function buildImg(a, relatedArts) {
+  const rel = relatedArts || [];
+  let s = `\n\n## Image Assets
+
+### Primary Artwork (HERO centerpiece + 1-2 small accents)
+"${a.title}" by ${a.artist}
+URL: ${a.lg}
+Display this PROMINENTLY in the hero section using one of the hero options above (split-screen, standalone showcase, or offset editorial). This is the emotional anchor of the page. After the hero, reuse it only as 1-2 small accents (a circular crop near a quote, a tiny detail near a heading).`;
+
+  if (rel.length > 0) {
+    s += `\n\n### Related Artworks -- use for cards, gallery grid, or editorial illustrations
+Each related artwork is a unique image. Display them as clean rectangular cards or gallery items with simple styling (border-radius:8px, box-shadow):`;
+    rel.forEach((r, i) => {
+      s += `\n${i+1}. "${r.title}" by ${r.artist}\n   URL: ${r.img}`;
+    });
+    s += `\n\nRULE: Each card/gallery item gets a DIFFERENT artwork. Never repeat the same image URL more than 3 times total.`;
+  }
+  return s;
+}
+
+function copy() {
+  navigator.clipboard.writeText(document.getElementById("promptText").textContent).then(() => {
+    const b = document.getElementById("copyBtn");
+    b.textContent = "Copied"; b.classList.add("copied");
+    setTimeout(() => { b.textContent = "Copy to clipboard"; b.classList.remove("copied"); }, 2000);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════════════════════
+function setupSettings() {
+  document.getElementById("settingsBtn").addEventListener("click", () => {
+    document.getElementById("groqInput").value = localStorage.getItem("vv_gk") || "";
+    document.getElementById("sOverlay").classList.add("open");
+  });
+  document.getElementById("sSave").addEventListener("click", () => {
+    gk = document.getElementById("groqInput").value.trim();
+    localStorage.setItem("vv_gk", gk);
+    document.getElementById("sOverlay").classList.remove("open");
+  });
+  document.getElementById("sCancel").addEventListener("click", () => document.getElementById("sOverlay").classList.remove("open"));
+  document.getElementById("sOverlay").addEventListener("click", e => { if (e.target.id === "sOverlay") document.getElementById("sOverlay").classList.remove("open"); });
+}
+</script>
+</body>
+</html>
